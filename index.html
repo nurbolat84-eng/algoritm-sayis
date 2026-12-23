@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<script>if(location.hash==='#mugalim')location.replace('mugalim.html')</script>
+<title>Алгоритм даласы</title>
+<meta name="claude:search" content="A 3D educational game in Kazakh for grade 10 informatics: recursion and sorting algorithms. Every level is a different mini-game: stop a tower lift, Tower of Hanoi, grow a fractal tree, fly a carpet, archery, falling columns, horse race, build a code bridge, and a hall of answer doors. Sunny steppe with yurts and mountains, nine levels with stars, each with a short lesson: idea, step-by-step example and code explained line by line.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a1420;--soft:#6b5360;--red:#b5172f;--deep:#7d0c20;--gold:#f4b428;--sky:#0c86a8;--paper:#fff;--tint:#fdeef0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-rows:minmax(36%,1fr) auto;background:#7ccbe0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden}
+#stage{position:relative;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;inset:12px 12px auto;display:flex;gap:8px;align-items:center;pointer-events:none}
+#hud>*{pointer-events:auto}
+#hud h1{margin:0 auto 0 0;font-size:clamp(20px,3.4vw,34px);line-height:1.05;font-weight:800;color:#fff;text-shadow:0 2px 0 #7d0c20,0 0 14px #7d0c2099;pointer-events:none}
+#stat{position:absolute;left:12px;bottom:12px;background:#2a1420e0;color:#fff;border-radius:10px;padding:6px 12px;font-weight:500;font-size:14px;max-width:calc(100% - 24px)}
+#stat{white-space:pre-wrap}#stat:empty{display:none}
+#dock{background:var(--paper);max-height:62vh;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+#dock::before{content:"";flex:none;height:40px;margin:0 -16px;position:sticky;top:0;z-index:2;background:var(--obg,#b5172f) var(--orn,none) 0 0/auto 40px}
+p{margin:0}
+#code,#code button,#vars,button.b.mono{font-variant-ligatures:none!important}
+#task{font-size:17px}
+#say{border-radius:10px;padding:10px 12px;background:#e4f5fa;font-size:15px}
+#say.bad{background:var(--tint);color:var(--deep)}#say.good{background:#fff3d3}
+#say:empty,#vars:empty,#code:empty,#acts:empty,#extra:empty{display:none}
+#code{margin:0;background:#2a1420;color:#fbeef0;border-radius:12px;padding:10px 0;font:500 14px/1.65 "JetBrains Mono",monospace;overflow-x:auto;flex:none}
+#code div{padding:0 14px;white-space:pre;width:max-content;min-width:100%}
+#code .on{background:var(--red)}
+#code b{color:#ffcf5e;font-weight:700}
+#code button{font:inherit;min-height:30px;padding:0 10px;margin:2px 0;border-radius:7px;border:2px dashed #ffcf5e;background:none;color:#fff;cursor:pointer}
+#code button.full{border-style:solid;border-color:#ffffff80;background:#ffffff1f}
+#code button.sel{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#vars{font:500 14px/1.5 "JetBrains Mono",monospace;color:var(--soft)}
+button.b.tri{flex:1 1 86px;padding-inline:6px}#dock.xf>#extra{order:1}#dock.xf>#acts{order:2}#dock.xf>#code{order:3}
+@media(max-width:899px){#dock.rt>#acts{order:1}#dock.rt>#say{order:2}#dock.rt>#code,#dock.rt>#vars{order:3}}
+.stp{display:grid;grid-template-columns:1fr 52px 56px 52px;gap:8px;align-items:center;margin-bottom:8px}.stp b{text-align:center;font-size:20px}.stp button.b{padding:0;font-size:22px}
+.trk{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}.trk i{height:14px;border-radius:7px;background:#f3e3e6;overflow:hidden}.trk s{display:block;height:100%;width:0}
+#acts{display:flex;flex-wrap:wrap;gap:8px}
+button.b{font:500 16px/1.25 Rubik,sans-serif;min-height:46px;padding:9px 16px;border:0;border-radius:12px;background:var(--red);color:#fff;cursor:pointer;flex:1 1 130px;box-shadow:0 3px 0 var(--deep)}
+button.b.alt{background:var(--sky);box-shadow:0 3px 0 #075d76}
+button.b.quiet{background:#f3e3e6;color:var(--ink);box-shadow:0 3px 0 #d9bcc2}
+button.b.mono{font-family:"JetBrains Mono",monospace;font-size:14px}
+button.b.long{flex-basis:100%;text-align:left}
+button.b:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.h{flex:none;white-space:nowrap;min-height:44px;min-width:44px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:500 15px Rubik,sans-serif;padding:0 14px;cursor:pointer}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.lv button{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;text-align:left;border:0;border-radius:12px;background:var(--tint);color:var(--ink);padding:8px 12px 8px 8px;min-height:58px;font:500 16px/1.2 Rubik,sans-serif;cursor:pointer}
+.lv button:hover,.lv .next{background:#ffe3a3}
+.lv i{font-style:normal;font-weight:800;font-size:20px;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
+.lv small{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}
+.st{color:#c98200;letter-spacing:1px;white-space:nowrap}
+.big{font-size:46px;line-height:1;color:var(--gold);-webkit-text-stroke:1.5px #a86a00;letter-spacing:6px}
+.row{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;align-items:center;font-size:14px;margin-bottom:10px}
+.row strong{grid-row:span 2}
+.bar{display:flex;align-items:center;gap:8px;white-space:nowrap}.bar s{height:14px;border-radius:4px;background:var(--sky);flex:none;max-width:52%}.bar.w s{background:var(--gold)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #ecd6da}
+label{font-size:14px;display:flex;gap:8px;align-items:center;flex:1 1 170px}select{font:16px Rubik,sans-serif;min-height:44px;border-radius:10px;border:2px solid #d9bcc2;background:#fff;color:var(--ink);padding:0 8px;flex:1}
+ol{margin:0;padding-left:22px}li{margin-bottom:8px}
+#les{background:var(--gold)}
+dialog{width:min(760px,100vw - 20px);max-width:none;max-height:calc(100% - 20px);border:0;border-radius:18px;padding:0;color:var(--ink);background:#fff;overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}dialog::backdrop{background:#2a1420b0}
+dialog header{display:flex;gap:10px;align-items:center;padding:12px 16px;background:var(--red);color:#fff}dialog header label{flex:1;font-weight:500}dialog header .h{flex:none}
+dialog footer{display:flex;padding:12px 16px 16px;border-top:1px solid #ecd6da}
+article{overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+article>*{flex:none}.nav span{white-space:nowrap}article h2{margin:0;font-size:26px;line-height:1.1}article h3{margin:8px 0 0;font-size:18px}article ul{margin:0;padding-left:20px}article li{margin-bottom:5px}
+.ex{background:#e4f5fa;border-radius:14px;padding:14px;display:grid;gap:10px}
+.cells{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}.cells span{min-width:48px;padding:10px 12px;text-align:center;border-radius:10px;background:var(--ink);color:#fff;font:700 17px/1.6 "JetBrains Mono",monospace;font-variant-ligatures:none}
+.cells .y{background:var(--gold);color:var(--ink)}.cells .d{background:var(--sky)}.cells .k{background:var(--red)}
+.ex p{min-height:3em}.nav{display:flex;gap:8px;align-items:center}.nav span{margin:auto;font-size:14px}.nav button.b{flex:0 1 130px}
+.cx{border-radius:12px;overflow:hidden;display:grid;gap:2px}.cx div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.cx code{background:var(--ink);color:#fbeef0;padding:7px 12px;font:500 14px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;font-variant-ligatures:none}.cx code b{color:#ffcf5e}.cx span{background:var(--tint);padding:7px 12px;font-size:14px}
+@media(max-width:560px){.cx div{grid-template-columns:1fr}}
+@media(max-width:560px){#hud{inset:10px 10px auto;gap:6px;flex-wrap:wrap}#hud h1{order:9;flex:0 0 100%;font-size:20px}.hall #hud h1{display:none}#snd{margin-left:auto}.h{padding:0 12px;font-size:14px}}
+@media(min-width:900px){body{grid-template:100%/minmax(0,1fr) 420px}#dock{max-height:100%;padding:0 22px 22px}#dock::before{margin:0 -22px}.lv{grid-template-columns:1fr}}
+.jn{display:grid;gap:8px}.jn label{font-weight:500;display:block}.jn input{font:500 20px Rubik,sans-serif;width:100%;min-height:52px;border:2px solid #d9bcc2;border-radius:12px;background:#fff;color:var(--ink);padding:0 14px}#jc{font-size:28px;font-weight:700;letter-spacing:.12em}
+.cnt{display:block;font-weight:800;font-size:84px;line-height:1.1;color:var(--red)}.tb{display:block;height:12px;border-radius:6px;background:#f3e3e6;overflow:hidden;margin-bottom:10px}.tb s{display:block;height:100%;background:var(--gold);transform-origin:left}
+.say #acts .sel{background:var(--gold);opacity:1}.yes{color:#075d76;font-size:24px}.no{color:var(--deep);font-size:24px}.pl{margin-bottom:10px}.tp{list-style:none;padding:0}.tp li{display:flex;align-items:center;gap:10px;margin-bottom:6px;padding:6px 14px 6px 6px;border-radius:12px;background:var(--tint)}.tp li.me{background:#ffe3a3}.tp i{font-style:normal;font-weight:800;width:34px;height:34px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center}.tp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp b{margin-left:auto}
+.mc{margin:6px 0;background:var(--ink);color:#fbeef0;border-radius:10px;padding:8px 12px;font:500 13px/1.5 "JetBrains Mono",monospace;font-variant-ligatures:none;overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hud"><button class="h" id="home" hidden>Картаға</button><h1 id="title">Алгоритм даласы</h1><button class="h" id="les">Сабақ</button><button class="h" id="snd" aria-pressed="true">Дыбыс: қосулы</button></div>
+  <div id="stat" aria-live="off"></div>
+</div>
+<main id="dock">
+  <p id="task">Дала көрінісі жүктеліп жатыр…</p>
+  <pre id="code"></pre><div id="vars"></div>
+  <p id="say" role="status"></p>
+  <div id="acts"></div><div id="extra"></div>
+</main>
+<dialog id="dlg" aria-labelledby="lt">
+  <header><label for="lsel">Сабақ<select id="lsel"></select></label><button class="h" id="lx">Жабу</button></header>
+  <article id="lb"></article>
+  <footer><button class="b" id="lgo">Түсіндім, ойынға көшу</button></footer>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),T=window.THREE;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rnd=(a,b)=>a+Math.random()*(b-a), shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let prog={};try{prog=JSON.parse(localStorage.getItem('algdala')||'{}')||{}}catch{}
+const save=()=>{try{localStorage.setItem('algdala',JSON.stringify(prog))}catch{}};
+
+/* ---------- дыбыс ---------- */
+let ac,sound=true;
+const ping=(f,t=0,d=.35)=>{if(!sound)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}};
+const note=v=>ping(196*2**([0,2,4,7,9,12,14,16,19,21][v%10]/12));
+const okS=()=>{ping(392);ping(587,.09)},badS=()=>{ping(150,0,.3);ping(120,.12,.35)},winS=()=>[392,494,587,784].forEach((f,i)=>ping(f,i*.13,.5));
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent='Дыбыс: '+(sound?'қосулы':'өшірулі');$('snd').setAttribute('aria-pressed',sound)};
+
+const SB_URL='https://dqqbmfawdwblxemobqjo.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcWJtZmF3ZHdibHhlbW9icWpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMDcwMTMsImV4cCI6MjExMzU4MzAxM30.p8EuP2S573Y6B-kSy_hok4ze_D-j_KcVfpgf1xPstTs';
+/* ---------- ОНЛАЙН САЙЫС: оқушы жағы ----------
+   Дұрыс жауап бұл бетте жоқ: оны сервер сұрақтың уақыты біткен соң ғана береді. */
+const sayis=(()=>{
+ const rpc=async(fn,a)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(a)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.message||'http'),{srv:1});return j}finally{clearTimeout(t)}};
+ const E=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),Q=s=>E(s).replace(/&lt;(\/?)b&gt;/g,'<$1b>');
+ const LT='ABCD',KEY='algsayis';let me=null,on=false,tm=0,iv=0,off=0,rtt=1e9,seen='',sent=null,G=null,V=null,last=null;
+ try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+ const keep=()=>{try{me?localStorage.setItem(KEY,JSON.stringify(me)):localStorage.removeItem(KEY)}catch{}};
+ const now=()=>Date.now()+off,el=i=>document.getElementById(i),hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ const uuid=()=>{const h=hex(16);return`${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20)}`};
+ const btn=(t,f,c='')=>{const b=document.createElement('button');b.className='b '+c;b.textContent=t;b.onclick=f;return b};
+ const clear=()=>{for(const i of['task','code','vars','say','acts','extra'])el(i).innerHTML='';el('say').className='';el('stat').textContent=''};
+ const say=(t,k='')=>{el('say').textContent=t;el('say').className=k};
+ const top=a=>`<ol class="tp">${a.map((x,i)=>`<li class="${x.me?'me':''}"><i>${i+1}</i><span>${E(x.n)}</span><b>${x.p}</b></li>`).join('')}</ol>`;
+ const leave=()=>{on=false;clearTimeout(tm);clearInterval(iv);document.body.classList.remove('say');G?.off()};
+ function open(code){on=true;seen='';clearTimeout(tm);clearInterval(iv);clear();el('dock').className='';el('les').hidden=true;el('home').hidden=!G;el('home').textContent='Шығу';el('title').textContent='Онлайн сайыс';G?.lobby();document.body.classList.add('say');
+  if(me&&(!code||code===me.code)){el('task').textContent='Сайысқа қосылып жатырмыз…';iv=setInterval(clock,200);return poll()}
+  form(code)}
+ function form(code='',msg=''){clear();el('task').innerHTML='<b>Сайысқа кіру</b><br>Мұғалім экранындағы 6 таңбалы кодты жаз.';if(msg)say(msg,'bad');
+  el('extra').innerHTML=`<form class="jn"><label for="jc">Сайыс коды</label><input id="jc" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123456" value="${E(code)}" required><label for="jn">Атың</label><input id="jn" autocomplete="off" maxlength="24" placeholder="Мысалы, Айша Б." required><button class="b" type="submit">Кіру</button></form>`;
+  const f=el('extra').firstChild;(code?el('jn'):el('jc')).focus?.({preventScroll:true});
+  f.onsubmit=async e=>{e.preventDefault();const c=el('jc').value.replace(/\D/g,''),n=el('jn').value.trim().replace(/\s+/g,' '),b=f.querySelector('button');if(c.length!==6)return say('Код 6 саннан тұрады.','bad');if(n.length<2)return say('Атыңды толығырақ жаз, кемінде 2 әріп.','bad');b.disabled=true;
+   const x={id:uuid(),tok:hex(20),code:c,name:n};
+   try{await rpc('s_join',{p_code:c,p_name:n,p_id:x.id,p_tok:x.tok});me=x;keep();open(c)}
+   catch(e){b.disabled=false;say({code:'Мұндай код жоқ немесе сайыс аяқталған. Кодты қайта тексер.',name:'Ат 2–24 таңба болуы керек.',taken:'Бұл атпен біреу кіріп қойған. Тегіңнің бірінші әрпін қос.',full:'Сайыста орын қалмады.'}[e.message]||'Интернет байланысы жоқ сияқты. Қайта басып көр.','bad')}}}
+ async function poll(){clearTimeout(tm);if(!on||!me)return;const t0=Date.now(),id=me.id;let v;
+  try{v=await rpc('s_state',{p_id:me.id,p_tok:me.tok})}catch(e){if(!on)return;if(e.srv&&e.message==='gone'){const c=me.code;me=null;keep();clearInterval(iv);G?.lobby();return form(c,'Бұл сайысқа қайта кіру керек.')}if(!seen)say('Байланыс үзілді, қайта қосылып жатырмыз…','bad');else el('stat').textContent='Байланыс үзілді, қайта қосылып жатырмыз…';tm=setTimeout(poll,2000);return}
+  if(!on||!me||me.id!==id)return;const t1=Date.now();if(t1-t0<=rtt+20){rtt=t1-t0;off=v.now-(t0+t1)/2}
+  V=v;show(v);if(v.ph==='done')return clearInterval(iv);
+  const w=v.ph==='ready'?v.at-now()+30:v.ph==='ask'?Math.min(1200,v.end-now()+740):v.ph==='show'?Math.min(1500,v.end+6000-now()+40):1500;tm=setTimeout(poll,Math.max(150,w))}
+ function clock(){if(!on||!V)return;const left=V.ph==='ready'?V.at-now():V.ph==='ask'?V.end-now():0;
+  if(V.ph==='ready'){const n=Math.max(1,Math.ceil(left/1000));if(el('cnt')&&el('cnt').textContent!=n){el('cnt').textContent=n;ping(330)}}
+  if(V.ph==='ask'){el('stat').textContent=`Сұрақ ${V.idx+1} / ${V.n}   Уақыт: ${Math.max(0,Math.ceil(left/1000))} с`;const t=el('tbar');if(t)t.style.transform=`scaleX(${Math.max(0,Math.min(1,left/V.secs/1000))})`}}
+ async function pick(k){if(!V||V.ph!=='ask'||sent!==null)return;sent=k;const i=V.idx,bs=[...el('acts').querySelectorAll('button')];bs.forEach((b,j)=>{b.disabled=true;b.classList.toggle('sel',j===k)});G?.pick(k);note(4);say(`${LT[k]} жауабы жіберіліп жатыр…`);
+  for(let n=0;n<4;n++){try{const r=await rpc('s_answer',{p_id:me.id,p_tok:me.tok,p_idx:i,p_choice:k});if(!V||V.idx!==i||V.ph!=='ask')return;if(r.ok||r.why==='twice')say(`${LT[k]} жауабы қабылданды. Қалғандарын күтеміз.`,'good');else say('Уақыт бітіп қалды, жауап үлгермеді.','bad');clearTimeout(tm);tm=setTimeout(poll,350);return}
+   catch(e){if(e.srv||now()>V.end)break;await new Promise(r=>setTimeout(r,500))}}
+  if(V?.idx===i&&V.ph==='ask')say('Жауап жіберілмеді: интернет байланысы үзілді.','bad')}
+ function show(v){const k=v.ph+v.idx;
+  if(v.ph==='lobby'){if(seen!==k){seen=k;clear();G?.lobby();el('task').innerHTML=`<b>${E(v.name)}, сен сайыстасың!</b><br>Мұғалім бастағанда сұрақ өзі ашылады. Бұл бетті жаппа.`}
+   el('stat').textContent=`Код: ${v.code}   Қатысушы: ${v.np}`;return}
+  if(seen===k&&(v.ph!=='ask'||v.mine==null||sent!==null))return;const re=seen===k;seen=k;
+  if(v.ph==='ready'){sent=null;clear();G?.lobby();el('task').innerHTML=`<b>${v.idx+1}-сұрақ</b><br>Дұрыс әрі тез жауап берсең, ұпай көп.<span id="cnt" class="cnt">3</span>`;el('stat').textContent=`Сұрақ ${v.idx+1} / ${v.n}`;return}
+  if(v.ph==='ask'){if(!re){sent=null;clear();G?.hall(v.idx,v.q,pick);el('task').innerHTML=`<span class="tb"><s id="tbar"></s></span>${Q(v.q.q)}${v.q.v?`<br><b>a = [${v.q.v.map(Number).join(', ')}]</b>`:''}`;
+    if(v.q.c)el('code').innerHTML=v.q.c.map(l=>`<div>${E(l).replace(/\b(def|for|in|if|while|return|print)\b/g,'<b>$1</b>')}</div>`).join('');
+    const long=v.q.o.some(o=>o.length>9);el('acts').replaceChildren(...v.q.o.map((o,i)=>btn(`${LT[i]}. ${o}`,()=>pick(i),'quiet '+(long?'long':''))));el('dock').scrollTop=0;ping(523)}
+   if(v.mine!=null&&sent===null){sent=v.mine;el('acts').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;b.classList.toggle('sel',j===v.mine)});say(`${LT[v.mine]} жауабы қабылданды.`,'good')}
+   clock();return}
+  if(v.ph==='show'){if(!last||last!==v.idx){G?.hall(v.idx,v.q,null,true)}G?.reveal(v.q.a,v.mine);clear();const ok=v.okk;
+   el('task').innerHTML=`<b class="${ok?'yes':'no'}">${ok?`Дұрыс! +${v.gain} ұпай`:v.mine==null?'Жауап берілмеді':'Қате жауап'}</b><br>Дұрысы: ${LT[v.q.a]}. ${E(v.q.o[v.q.a])}`;say(v.q.w||'',ok?'good':'');
+   el('extra').innerHTML=`<p class="pl">Сенің орның: <b>${v.rk}</b> / ${v.np}, ұпайың: <b>${v.pts}</b></p>${top(v.top)}`;el('stat').textContent=`Сұрақ ${v.idx+1} / ${v.n}   Орын: ${v.rk}`;ok?okS():badS();el('dock').scrollTop=0;return}
+  if(v.ph==='done'){clear();G?.final(v.rk);winS();el('task').innerHTML=`<b>Сайыс аяқталды!</b><br>${E(v.name)}, сен ${v.np} қатысушының ішінде <b>${v.rk}-орын</b> алдың. Ұпайың: <b>${v.pts}</b>, дұрыс жауап: ${v.oks} / ${v.n}.`;
+   const miss=(v.rev||[]).filter(q=>q.mine!==q.a);el('extra').innerHTML=top(v.top)+(miss.length?`<p style="margin:14px 0 8px"><b>Қайталап қарайтын сұрақтар</b></p><ol>${miss.map(q=>`<li>${Q(q.q)}${q.v?` [${q.v.map(Number).join(', ')}]`:''}${q.c?`<pre class="mc">${E(q.c.join('\n'))}</pre>`:'<br>'}Дұрысы: <b>${E(q.o[q.a])}</b>. ${E(q.w||'')}</li>`).join('')}</ol>`:'');
+   el('acts').replaceChildren(btn('Басқа сайысқа кіру',()=>{me=null;keep();G?.lobby();form()},'alt'));el('dock').scrollTop=0}}
+ addEventListener('keydown',e=>{const k='abcd'.indexOf(e.key.toLowerCase());if(on&&k>=0&&!/INPUT/.test(e.target.tagName))el('acts').querySelectorAll('button')[k]?.click()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on&&me&&V&&V.ph!=='done')poll()});
+ return{open,leave,has:()=>!!me,set eng(g){G=g},mark:i=>last=i}})();
+const urlKod=(new URLSearchParams(location.search).get('kod')||'').replace(/\D/g,'').slice(0,6);
+
+/* ---------- 3D негіз ---------- */
+let R=null;
+try{R=new T.WebGLRenderer({antialias:true})}catch{}
+if(!R&&(urlKod||location.hash==='#sayis'))sayis.open(urlKod);else if(!R){$('task').textContent='Бұл браузерде 3D (WebGL) іске қосылмады. Chrome немесе Edge браузерінің соңғы нұсқасында ашып көріңіз.'}
+else{
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+$('stage').prepend(R.domElement);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,400);
+S.fog=new T.Fog('#bfe6ea',45,150);
+const hemi=new T.HemisphereLight('#dff4ff','#c78f45',1.7),sun=new T.DirectionalLight('#fff1cf',2.6);
+sun.position.set(-12,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,far:60});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;
+S.add(hemi,sun);
+const mats={},M=(c,o)=>o?new T.MeshLambertMaterial({color:c,flatShading:true,...o}):(mats[c]??=new T.MeshLambertMaterial({color:c,flatShading:true}));
+const mesh=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,typeof m==='string'?M(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o};
+const box=(w,h,d,m,x,y,z)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z),cyl=(a,b,h,m,x,y,z,s=12)=>mesh(new T.CylinderGeometry(a,b,h,s),m,x,y,z);
+const grp=(...a)=>{const g=new T.Group();if(a.length)g.add(...a);return g};
+
+const skyM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:new T.Color()},b:{value:new T.Color()}},vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a,b;varying float h;void main(){gl_FragColor=vec4(mix(b,a,smoothstep(0.,.42,h)),1.);\n#include <colorspace_fragment>\n}'});
+const sky=new T.Mesh(new T.SphereGeometry(190,24,16),skyM);S.add(sky);
+const DAY={am:['#2f9fd0','#d9f3ee','#fff1cf','#ffffff'],night:['#1d2a5c','#c98a9a','#ffd9b0','#c9a08c'],noon:['#1b8fcb','#c4ecf3','#fff6e0','#fff6e0'],gold:['#3b9fc0','#ffe2a8','#ffdc9a','#ffdf9c'],dusk:['#4a6fb0','#ffb98a','#ffc08a','#f2ab7c']};
+const now={a:new T.Color(DAY.am[0]),b:new T.Color(DAY.am[1]),s:new T.Color(DAY.am[2]),g:new T.Color(DAY.am[3])},want={a:now.a.clone(),b:now.b.clone(),s:now.s.clone(),g:now.g.clone()};
+const time=k=>['a','b','s','g'].forEach((q,i)=>want[q].set(DAY[k][i]));
+
+/* жер, таулар */
+const hill=(x,z)=>{const r=Math.hypot(x*.8,z),k=T.MathUtils.smoothstep(r,14,40);return k*(2.2*Math.sin(x*.13+1)*Math.cos(z*.11)+1.4*Math.sin(x*.27+z*.19)+.8)};
+const gM=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
+{const g=new T.PlaneGeometry(260,200,90,70).rotateX(-Math.PI/2),p=g.attributes.position,c=[],A=new T.Color('#e2b04e'),B=new T.Color('#b9b04c'),q=new T.Color();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,hill(x,z)-.02);q.copy(A).lerp(B,.5+.5*Math.sin(x*.21+z*.33)*Math.cos(z*.17)+rnd(-.12,.12));c.push(q.r,q.g,q.b)}
+ g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();const m=new T.Mesh(g,gM);m.receiveShadow=true;S.add(m)}
+const mount=(x,z,r,h,base)=>{const g=new T.ConeGeometry(r,h,8,6),p=g.attributes.position,c=[],s=new T.Color('#fbfdff'),b=new T.Color(base);const k={};
+ for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),key=X.toFixed(1)+Y.toFixed(1)+Z.toFixed(1),n=k[key]??=rnd(.82,1.16);p.setX(i,X*n);p.setZ(i,Z*n);const q=Y/h+.5>.6?s:b;c.push(q.r,q.g,q.b)}
+ g.setAttribute('color',new T.Float32BufferAttribute(c,3));const G=g.toNonIndexed();G.computeVertexNormals();const m=new T.Mesh(G,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));m.position.set(x,h/2-2,z);S.add(m)};
+for(let i=0;i<13;i++)mount(-96+i*16+rnd(-3,3),-88+rnd(-6,6),rnd(14,20),rnd(20,36),'#7e8fbb');
+for(let i=0;i<11;i++)mount(-85+i*17+rnd(-4,4),-62+rnd(-4,4),rnd(10,15),rnd(8,14),'#7c9a78');
+/* шөп пен қызғалдақ */
+const flora=grp();S.add(flora);
+{const spot=()=>{let x,z;do{x=rnd(-44,44);z=rnd(-34,16)}while(Math.abs(x)<13&&Math.abs(z)<8);return[x,hill(x,z),z]},d=new T.Object3D();
+ const inst=(g,m,pts,fn)=>{const o=new T.InstancedMesh(g,m,pts.length);pts.forEach((p,i)=>{d.position.set(...p);d.rotation.set(0,0,0);d.scale.setScalar(1);fn(d);d.updateMatrix();o.setMatrixAt(i,d.matrix)});flora.add(o)};
+ inst(new T.ConeGeometry(.1,.7,4),M('#a7a23a'),Array.from({length:1100},spot),o=>{o.position.y+=.28;o.rotation.set(rnd(-.3,.3),rnd(0,3),rnd(-.3,.3));o.scale.setScalar(rnd(.6,1.5))});
+ const t=Array.from({length:150},spot);
+ inst(new T.CylinderGeometry(.025,.025,.5,4),M('#4f8a35'),t,o=>o.position.y+=.25);
+ inst(new T.SphereGeometry(.15,6,4),M('#d3202f'),t,o=>{o.position.y+=.56;o.scale.set(1,1.35,1)})}
+const clouds=grp();for(let i=0;i<9;i++){const c=grp();for(let k=0;k<4;k++){const b=new T.Mesh(new T.IcosahedronGeometry(rnd(2,3.6),1),M('#ffffff',{emissive:'#8fa7b5',emissiveIntensity:.5,fog:false}));b.position.set(k*3-4.5,rnd(-.4,.6),rnd(-1,1));b.scale.y=.55;c.add(b)}c.position.set(-80+i*20,rnd(30,42),rnd(-85,-60));clouds.add(c)}S.add(clouds);
+
+/* ---------- текстура, жазу ---------- */
+/* Жануарлар әлеміне байланысты оюлар: мүйіз, қос мүйіз, қыңыр мүйіз, қаз мойын.
+   Нүктелер үлгі суреттен алынған: [x, y, 1 — бұрыш]; m — айна осі, p — центрлік симметрия */
+const ORN={
+ muiz:{x:36,y:30,w:532,h:356,m:302,a:[[302,38,1],[323,85],[315,155,1],[345,125],[385,113],[440,135],[467,190],[452,245],[405,273],[365,255],[358,226],[378,214],[405,219,1],[410,200],[386,168],[355,166],[331,195],[324,240],[345,290],[405,323],[450,308],[480,287,1],[522,325],[590,332,1],[597,378,1]]},
+ qosmuiz:{x:660,y:30,w:250,h:340,flat:1,a:[[655,30,1],[660,125,1],[700,103],[745,125],[760,170],[750,205],[722,223],[703,205],[712,170],[690,150],[666,175],[665,230],[690,280],[725,295],[765,275],[790,232,1],[838,355,1],[880,350,1],[835,240],[808,170],[815,115],[855,93],[910,125,1],[915,30,1]]},
+ qynyr:{x:36,y:462,w:562,h:392,m:317,a:[[317,798,1],[200,838],[95,805],[52,745],[75,670],[135,610],[195,572],[213,545],[190,525],[152,530],[148,548],[180,560,1],[135,568],[95,545],[95,510],[130,483],[190,478],[250,500],[270,540],[240,595],[180,655],[155,710],[180,760],[240,778],[317,745,1]]},
+ qaz:{x:640,y:500,w:522,h:366,p:[901,683],a:[[830,550],[880,625],[950,715],[1035,770],[1100,720],[1100,650],[1045,598],[1005,620],[1000,685,1],[965,660],[960,612,1],[915,590],[898,520,1],[960,552],[1060,537],[1125,600],[1138,690],[1105,790],[1040,830]]}};
+const ornP=o=>{const a=o.a;return o.m?[...a,...a.slice(1,a[a.length-1][0]===o.m?-1:undefined).reverse().map(([x,y,c])=>[2*o.m-x,y,c])]:o.p?[...a,...a.map(([x,y,c])=>[2*o.p[0]-x,2*o.p[1]-y,c])]:a};
+/* ойын реті бойынша: ою, фон, ою түсі */
+const OL=[['muiz','#b5172f','#ffd166'],['qosmuiz','#7a2e8e','#ffc2e0'],['qynyr','#1f7a4d','#ffd9a0'],['qaz','#0c6f9c','#fff0c2'],['muiz','#a5381c','#ffe08a'],['qosmuiz','#0b7a75','#ffd166'],['qaz','#c2410c','#fff0c2'],['qynyr','#1b5fae','#c9f0ff'],['qaz','#5a2145','#f7b7c9']],OM=['muiz','#b5172f','#ffd166'];
+let kind='muiz';
+const ornC=(bg,fg,n,k)=>{const o=ORN[k],P=ornP(o),L=P.length,q=k==='qosmuiz'?.86:k==='qynyr'?.875:k==='qaz'?.79:1,sc=(o.flat?122:112)/(o.h*q),tw=Math.round(o.w*sc)+(o.flat?0:10),c=document.createElement('canvas');c.width=tw*n;c.height=128;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,128);x.fillStyle=fg;
+ const X=p=>(p[0]-o.x)*sc+(o.flat?0:5),Y=p=>(p[1]-o.y)*sc*q+(o.flat?0:8);
+ for(let i=0;i<n;i++){x.save();x.translate(i*tw,0);x.beginPath();x.moveTo(X(P[0]),Y(P[0]));for(let e=0;e<L;e++){const a=P[(e+L-1)%L],b=P[e],d=P[(e+1)%L],f=P[(e+2)%L],t=(u,v,w)=>u[2]?[0,0]:[(X(w)-X(v))/6,(Y(w)-Y(v))/6],r=t(b,a,d),g=t(d,b,f);x.bezierCurveTo(X(b)+r[0],Y(b)+r[1],X(d)-g[0],Y(d)-g[1],X(d),Y(d))}x.closePath();x.fill();x.restore()}return c};
+const orn=(bg,fg,n=4,k=kind)=>{const t=new T.CanvasTexture(ornC(bg,fg,n,k));t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;return t};
+const theme=o=>{kind=o[0];const q=document.documentElement.style;q.setProperty('--orn',`url(${ornC(o[1],o[2],1,o[0]).toDataURL()})`);q.setProperty('--obg',o[1])};
+const redO=orn('#b5172f','#ffd166',4,'muiz'),rugs=OL.map(o=>()=>orn(o[1],o[2],4,o[0]));
+const drawL=(s)=>{const{c,o}=s.userData,x=c.getContext('2d');x.font=`700 72px ${o.mono?'"JetBrains Mono"':'Rubik'},sans-serif`;const w=Math.max(120,x.measureText(o.t).width+56);c.width=w;c.height=112;x.font=`700 72px ${o.mono?'"JetBrains Mono"':'Rubik'},sans-serif`;x.fillStyle=o.bg;x.beginPath();x.roundRect(3,3,w-6,106,30);x.fill();x.fillStyle=o.fg;x.textAlign='center';x.textBaseline='middle';x.fillText(o.t,w/2,60);
+ s.material.map?.dispose();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;s.material.map=t;s.material.needsUpdate=true;s.scale.set(o.h*w/112,o.h,1)};
+const labels=new Set();
+const lab=(t,h=.6,bg='#2a1420',fg='#fff',mono)=>{const s=new T.Sprite(new T.SpriteMaterial({fog:false,depthTest:true}));s.userData={c:document.createElement('canvas'),o:{t:String(t),h,bg,fg,mono}};drawL(s);labels.add(s);return s};
+const relab=(s,o)=>{Object.assign(s.userData.o,o);drawL(s)};
+document.fonts?.load('700 72px Rubik','Әқ1').then(()=>document.fonts.load('700 72px "JetBrains Mono"','fact')).then(()=>labels.forEach(drawL)).catch(()=>{});
+
+/* ---------- кейіпкерлер мен заттар ---------- */
+let yk=0;const belts={},belt=()=>{const i=yk++%OL.length;return belts[i]??=rugs[i]()};
+const yurt=(s=1)=>{const g=grp(cyl(1.3,1.35,1.1,'#fbf4e6',0,.55,0,20),mesh(new T.CylinderGeometry(1.37,1.38,.34,20,1,true),new T.MeshLambertMaterial({map:belt()}),0,.93,0)),r=mesh(new T.LatheGeometry([[1.45,0],[1.2,.36],[.75,.74],[.34,.94]].map(p=>new T.Vector2(...p)),20),M('#fffaf0',{side:T.DoubleSide}),0,1.08,0);
+ g.add(r,mesh(new T.TorusGeometry(.33,.06,6,16).rotateX(Math.PI/2),'#a03a20',0,2.03,0),box(.6,.85,.12,'#b5172f',0,.43,1.3),box(.42,.66,.14,'#f4b428',0,.4,1.31),box(.34,.58,.16,'#0c86a8',0,.38,1.31));g.scale.setScalar(s);return g};
+const hero=(()=>{const g=grp(),b=mesh(new T.LatheGeometry([[.46,.3],[.4,.7],[.27,1.15],[.14,1.24]].map(p=>new T.Vector2(...p)),12),M('#0c86a8',{side:T.DoubleSide}));
+ const leg=x=>grp(box(.17,.36,.2,'#5c2e1a',x,.18,0),box(.18,.12,.32,'#3d1c10',x,.06,.06)),arm=s=>{const a=grp(cyl(.08,.11,.55,'#0c86a8',0,-.24,0,8),mesh(new T.SphereGeometry(.09,8,6),'#e9b184',0,-.54,0));a.position.set(s*.29,1.1,0);a.rotation.z=s*.35;return a};
+ const L=leg(-.15),Q=leg(.15),A=arm(-1),B=arm(1),h=grp(mesh(new T.SphereGeometry(.27,14,10),M('#f0bd92',{flatShading:false}),0,0,0),mesh(new T.SphereGeometry(.035,6,6),'#2a1420',-.1,.02,.25),mesh(new T.SphereGeometry(.035,6,6),'#2a1420',.1,.02,.25),mesh(new T.SphereGeometry(.045,6,6),'#e39a70',0,-.06,.27),
+  cyl(.3,.31,.1,'#2a1420',0,.14,0,14),cyl(.12,.29,.36,'#fffaf0',0,.36,0,4),mesh(new T.SphereGeometry(.05,6,6),'#b5172f',0,.56,0));h.position.y=1.46;
+ g.add(b,L,Q,A,B,h,mesh(new T.CylinderGeometry(.36,.38,.12,12),'#f4b428',0,.86,0),box(.07,.8,.05,'#f4b428',0,.72,.37));g.userData={L,Q,A,B,h,mood:0,t:0,walk:0};return g})();S.add(hero);
+const mood=k=>{hero.userData.mood=k;hero.userData.t=0};
+const eagle=grp(),wL=grp(box(2,.06,.6,'#5c3a22',-1,0,0)),wR=grp(box(2,.06,.6,'#5c3a22',1,0,0));eagle.add(wL,wR,box(.35,.25,1.2,'#4a2c18'),box(.2,.2,.25,'#f4e8d0',0,.05,.7));S.add(eagle);
+
+const stoneG={};
+const balbal=(v)=>{const g=grp(),h=.55+v*.24,c=['#a9a7a3','#b7b1a6','#9da3a8'][v%3];
+ const body=cyl(.38,.5,h,c,0,h/2,0,7);body.rotation.y=.4;
+ const hd=grp(mesh(new T.IcosahedronGeometry(.4,1),c),box(.46,.09,.1,'#85827d',0,.12,.33),box(.1,.24,.12,'#85827d',0,0,.38),mesh(new T.SphereGeometry(.05,6,5),'#4c4844',-.15,.04,.36),mesh(new T.SphereGeometry(.05,6,5),'#4c4844',.15,.04,.36),box(.2,.05,.08,'#5d5853',0,-.18,.35));hd.scale.set(1,1.12,.95);hd.position.y=h+.32;
+ const L=lab(v,.62);L.position.set(0,.5,.72);
+ const ring=mesh(new T.TorusGeometry(.62,.07,6,24).rotateX(Math.PI/2),'#f4b428',0,.06,0);ring.visible=false;
+ g.add(body,hd,L,ring);g.userData={v,L,ring,h:h+.8};return g};
+const ST={n:['#2a1420','#fff'],cmp:['#f4b428','#2a1420'],key:['#b5172f','#fff'],done:['#0c86a8','#fff']};
+class Row{constructor(a,o={}){this.gap=o.gap||1.65;this.z=o.z||0;this.s=o.s||1;this.g=grp();L.add(this.g);this.n=a.length;this.st=a.map((v,i)=>this.mk(v,i))}
+ x(i){return(i-(this.n-1)/2)*this.gap}
+ mk(v,i){const b=balbal(v);b.position.set(this.x(i),0,this.z);b.scale.setScalar(this.s);b.userData.pick=b;this.g.add(b);return b}
+ mark(i,k){const b=this.st[i];if(b&&b.userData.k!==k){b.userData.k=k;relab(b.userData.L,{bg:ST[k][0],fg:ST[k][1]});b.userData.ring.visible=k==='done'}}
+ clear(from=0,to=this.n){for(let i=from;i<to;i++)if(this.st[i]?.userData.k!=='done')this.mark(i,'n')}
+ vals(){return this.st.map(b=>b.userData.v)}
+ async step(i,z){const b=this.st[i],a=b.position.z;await tw(.18,k=>b.position.z=a+(this.z+z-a)*k)}
+ async swap(i,j,d=.55){const a=this.st[i],b=this.st[j],ax=a.position.x,bx=b.position.x;if(i!==j){this.st[i]=b;this.st[j]=a;note(a.userData.v);await tw(d,k=>{const s=Math.sin(k*Math.PI);a.position.x=ax+(bx-ax)*k;b.position.x=bx+(ax-bx)*k;a.position.z=this.z+s*1.3;b.position.z=this.z-s*1.1;a.position.y=s*.5})}}
+ async to(b,i,d=.4){const p=b.position.clone();note(b.userData.v);await tw(d,k=>{b.position.x=p.x+(this.x(i)-p.x)*k;b.position.z=p.z+(this.z-p.z)*k;b.position.y=p.y*(1-k)+Math.sin(k*Math.PI)*.3})}
+ async set(i,v){const o=this.st[i];this.g.remove(o);const b=this.st[i]=this.mk(v,i);note(v);await tw(.2,k=>b.scale.set(this.s,this.s*(.4+.6*k),this.s))}}
+const QC=['#d3202f','#f4b428','#0c86a8','#e0608a'];
+const quilt=k=>{const w=1+k*.45,g=grp();const m=new T.MeshLambertMaterial({map:orn(QC[k-1],k===2?'#7d0c20':'#fff3d3',Math.max(2,k+1),['qaz','qosmuiz','muiz','qynyr'][k-1])});
+ for(const y of[.13,.36]){const c=mesh(new T.CapsuleGeometry(.115,w-.23,4,8).rotateZ(Math.PI/2),QC[k-1],0,y,.62);g.add(box(w,.21,1.2,m,0,y,0),c)}
+ g.userData={k};return g};
+
+/* ---------- анимация, енгізу ---------- */
+let L=grp(),MAP=grp();S.add(L,MAP);
+const tws=[];
+const ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
+const tw=(d,f=()=>{},lin)=>new Promise(r=>tws.push({t:0,d,f,r,lin}));
+const wait=d=>tw(d);
+const view={c:new T.Vector3(0,1,0),w:22,h:9,e:.55},cur={c:new T.Vector3(0,1,0),d:30,e:.55};let az=0,el=0,zo=1;
+const frame=(x,y,z,w,h,e=.22)=>{view.c.set(x,y,z);view.w=w;view.h=h;view.e=e;az=el=0;zo=1};
+const ray=new T.Raycaster(),mp=new T.Vector2();let picker=null,down=null,camFn=null,tapF=null,keyF=null,stick=null,eagleAt=null;const held={};S.add(cam);
+const cv=R.domElement;
+cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,m:0};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.m+=Math.abs(dx)+Math.abs(dy);if(stick){if(down.m>7){const X=e.clientX-down.ox,Y=e.clientY-down.oy,l=Math.max(40,Math.hypot(X,Y));stick.x=X/l;stick.y=Y/l}}else if(down.m>7&&!camFn){az=T.MathUtils.clamp(az-dx*.005,-1.1,1.1);el=T.MathUtils.clamp(el+dy*.004,-.15,.7)}down.x=e.clientX;down.y=e.clientY};
+cv.onpointercancel=()=>{down=null;if(stick)stick.x=stick.y=0};
+cv.onpointerup=e=>{const d=down;down=null;if(stick)stick.x=stick.y=0;const r=cv.getBoundingClientRect();if(d&&tapF){tapF((e.clientX-r.left)/r.width);return}if(!d||d.m>(picker&&lvl===4?40:7)||!picker)return;mp.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(mp,cam);
+ for(const h of ray.intersectObjects([L.visible?L:MAP],true)){let o=h.object;while(o&&o.userData.pick===undefined)o=o.parent;if(o){picker(o.userData.pick);return}}};
+cv.addEventListener('wheel',e=>{e.preventDefault();zo=T.MathUtils.clamp(zo*(1+e.deltaY*.001),.6,1.5)},{passive:false});
+const conf=[];
+const party=()=>{if(calm)return;for(let i=0;i<70;i++){const m=new T.Mesh(new T.PlaneGeometry(.16,.24),M(QC[i%4],{side:T.DoubleSide}));m.position.set(rnd(-6,6),rnd(5,10),rnd(-2,3));m.userData={v:rnd(1.4,2.6),r:rnd(2,6)};L.add(m);conf.push(m)}};
+let last=performance.now(),W=0,H=0,tt=0,onTick=null;
+/* әлсіз құрылғыда сурет өлшемін өзі азайтады */
+let slow=0,seen=0;const tune=ms=>{if(ms>400)return;slow+=ms;if(++seen<45)return;const m=slow/seen,p=R.getPixelRatio();slow=seen=0;if(m>38&&p>.75){R.setPixelRatio(Math.max(.75,p*.75));W=0}};
+const loop=n=>{tune(n-last);const dt=$('dlg').open?0:Math.min(.05,(n-last)/1000);last=n;tt+=dt;
+ const w=$('stage').clientWidth,h=$('stage').clientHeight;if((w!==W||h!==H)&&w&&h){W=w;H=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ for(const t of[...tws]){t.t+=dt;const k=Math.min(1,t.t/t.d);t.f(t.lin?k:ease(k));if(k>=1){const i=tws.indexOf(t);if(i>=0)tws.splice(i,1);t.r()}}
+ if(dt)onTick?.(dt);
+ const q=calm?1:1-Math.exp(-dt*4);for(const k of'absg')now[k].lerp(want[k],q);skyM.uniforms.a.value.copy(now.a);skyM.uniforms.b.value.copy(now.b);S.fog.color.copy(now.b);sun.color.copy(now.s);gM.color.copy(now.g);
+ const th=Math.tan(Math.PI/9),D=Math.max(view.h/2/th,view.w/2/(th*cam.aspect))*1.06*zo;cur.c.lerp(view.c,q);cur.d+=(D-cur.d)*q;cur.e+=(view.e-cur.e)*q;
+ const e2=Math.max(.06,cur.e+el);cam.position.set(cur.c.x+Math.sin(az)*Math.cos(e2)*cur.d,cur.c.y+Math.sin(e2)*cur.d,cur.c.z+Math.cos(az)*Math.cos(e2)*cur.d);cam.position.y=Math.max(cam.position.y,hill(cam.position.x,cam.position.z)+.8);cam.lookAt(cur.c);camFn?.();sky.position.copy(cam.position);
+ const u=hero.userData;u.t+=dt;const sw=u.walk?Math.sin(tt*13)*.7:0;u.L.rotation.x=sw;u.Q.rotation.x=-sw;u.A.rotation.x=-sw;u.B.rotation.x=sw;u.h.rotation.y=u.h.rotation.z=0;let hy=0;
+ if(u.mood===1&&u.t<.7){hy=Math.abs(Math.sin(u.t*9))*.5;u.A.rotation.x=u.B.rotation.x=-2.6}else if(u.mood===2&&u.t<.7)u.h.rotation.y=Math.sin(u.t*22)*.5;else if(u.mood===3){hy=calm?0:Math.abs(Math.sin(u.t*6))*.5;u.A.rotation.x=u.B.rotation.x=-2.7}else if(!calm)u.h.rotation.z=Math.sin(tt*1.6)*.05;
+ hero.position.y=hy+(u.by||0);
+ if(!calm){clouds.position.x=Math.sin(tt*.02)*14;const a=tt*.22;eagle.position.set(Math.cos(a)*20,14+Math.sin(tt*.5),-16+Math.sin(a)*10);eagle.rotation.set(0,-a,0);if(eagleAt){eagle.position.set(...eagleAt);eagle.rotation.y=0}wL.rotation.z=-(wR.rotation.z=Math.sin(tt*2.4)*.35)}else eagle.position.set(...(eagleAt||[10,14,-18]));
+ for(const m of conf){m.position.y-=m.userData.v*dt;m.rotation.x+=m.userData.r*dt;m.rotation.y+=dt*2;if(m.position.y<0)m.position.y=9}
+ R.render(S,cam);requestAnimationFrame(loop)};
+
+/* ---------- интерфейс ---------- */
+let err=0,lvl=null;
+const task=t=>$('task').innerHTML=t,say=(t='',k='')=>{$('say').textContent=t;$('say').className=k},vars=t=>$('vars').textContent=t||'',stat=t=>$('stat').textContent=t||'';
+const hl=s=>esc(s).replace(/\b(def|for|in|if|while|return|and|range|len|print)\b/g,'<b>$1</b>');
+let codeKey='';
+const code=(lines,on=-1)=>{const el=$('code');if(!lines){el.innerHTML='';codeKey='';return}const k=lines.join('\n');if(k!==codeKey){codeKey=k;el.innerHTML=lines.map(l=>`<div>${hl(l)}</div>`).join('')}[...el.children].forEach((d,i)=>d.className=i===on?'on':'')};
+const ask=(o,cls=[])=>new Promise(r=>{const a=$('acts');a.replaceChildren(...o.map((t,i)=>{const b=document.createElement('button');b.className='b '+(Array.isArray(cls)?cls[i]||'':cls);b.textContent=t;b.onclick=()=>{a.replaceChildren();picker=null;r(i)};return b}))});
+addEventListener('keydown',e=>{if(!$('dlg').open&&/^[1-9]$/.test(e.key)&&!/SELECT|INPUT/.test(e.target.tagName))$('acts').querySelectorAll('button')[e.key-1]?.click();
+ if(!$('dlg').open&&/^Arrow/.test(e.key)&&e.target.tagName!=='SELECT'){held[e.key]=1;if(keyF||stick)e.preventDefault();if(!e.repeat)keyF?.(e.key)}});
+addEventListener('keyup',e=>held[e.key]=0);addEventListener('blur',()=>{for(const k in held)held[k]=0});
+const good=t=>{okS();mood(1);say(t,'good')},bad=t=>{err++;badS();mood(2);say(t,'bad')};
+/* дұрыс жауапқа дейін сұрайды; msg[i] — қате таңдау түсіндірмесі */
+const must=async(o,right,msg,cls)=>{for(;;){const i=await ask(o,cls);if(i===right)return;bad(typeof msg==='string'?msg:msg[i])}};
+const quiz=async(q,opts,why)=>{task(q);say();code();vars();const s=shuf(opts);await must(s,s.indexOf(opts[0]),'Дұрыс емес. Тағы бір ойланып көр.','long');good(why);await ask(['Әрі қарай'])};
+const PY=(p)=>new Promise(res=>{/* бос орындары бар программа */
+ const ch=p.gaps.map(()=>-1),ord=p.gaps.map(g=>shuf(g.map((_,i)=>i)));let sel=0;
+ const draw=()=>{codeKey='';$('code').innerHTML=p.lines.map(l=>`<div>${hl(l).replace(/@(\d)/g,(_,g)=>`<button data-g="${g}" class="${ch[g]>=0?'full':''} ${+g===sel?'sel':''}">${ch[g]>=0?esc(p.gaps[g][ch[g]]):'таңда'}</button>`)}</div>`).join('');
+  $('code').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=+b.dataset.g;draw()});
+  const mk=(t,c,f,dis)=>{const b=document.createElement('button');b.className='b '+c;b.textContent=t;b.onclick=f;b.disabled=!!dis;return b};
+  $('acts').replaceChildren(...ord[sel].map(i=>mk(p.gaps[sel][i],'mono '+(ch[sel]===i?'alt':'quiet'),()=>{ch[sel]=i;const e=ch.findIndex(c=>c<0);if(e>=0)sel=e;ping(440,0,.12);draw()})),mk('Программаны іске қосу','long',go,ch.some(c=>c<0)))};
+ const go=async()=>{$('acts').replaceChildren();$('code').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.remove('sel')});say('Программа орындалып жатыр…');const r=await p.run(ch);if(r.ok){good(r.msg);await ask(['Әрі қарай']);res()}else{bad(r.msg);if(p.reset)await p.reset();draw()}};
+ draw()});
+
+const clearL=()=>{camFn=tapF=keyF=stick=eagleAt=null;cam.clear();Object.assign(hero.userData,{by:0,walk:0});hero.visible=flora.visible=true;hero.scale.setScalar(1);tws.length=0;conf.length=0;onTick=null;picker=null;labels.forEach(l=>{let o=l,k=0;while(o){if(o===L)k=1;o=o.parent}if(k){l.material.map?.dispose();l.material.dispose();labels.delete(l)}});S.remove(L);L.traverse(o=>o.geometry?.dispose());L=grp();S.add(L)};
+const wipe=()=>{L.children.filter(o=>!conf.includes(o)).forEach(o=>L.remove(o))};
+
+/* ---------- ортақ көмекшілер ---------- */
+const run=f=>new Promise(r=>{onTick=dt=>{const x=f(dt);if(x!==undefined){onTick=null;r(x)}}});
+/* ойын кезінде тұратын басқару батырмалары: [жазу, әрекет, класс] */
+const ctl=a=>$('acts').replaceChildren(...a.map(([t,f,c])=>{const b=document.createElement('button');b.className='b '+(c||'');b.textContent=t;b.onclick=f;return b}));
+const dist=(w,h)=>{const t=Math.tan(Math.PI/9);return Math.max(h/2/t,w/2/(t*cam.aspect))};
+const flat=(w,d,m,x,y,z)=>{const o=mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),m,x,y,z);o.castShadow=false;return o};
+const two=()=>10+(Math.random()*90|0),uniq=(n,f)=>{const s=new Set;while(s.size<n)s.add(f());return[...s]};
+
+/* ---------- 1. Мұнара лифті: дер кезінде тоқтату ---------- */
+const FI=['def fact(n):','    r = 1','    i = 2','    while i <= n:','        r = r * i','        i = i + 1','    return r'];
+const LIFT=[{f:'fact',c:['def fact(n):','    if n == 1:','        return 1','    return n * fact(n - 1)'],v:[4,3,2,1,0,-1],b:3,if:'n == 1',r:1,op:(n,r)=>n*r,s:'×'},
+ {f:'total',c:['def total(n):','    if n == 0:','        return 0','    return n + total(n - 1)'],v:[4,3,2,1,0,-1],b:4,if:'n == 0',r:0,op:(n,r)=>n+r,s:'+'},
+ {f:'odd',c:['def odd(n):','    if n < 2:','        return n','    return n + odd(n - 2)'],v:[7,5,3,1,-1,-3],b:3,if:'n < 2',r:1,op:(n,r)=>n+r,s:'+'}];
+async function lvLift(){
+ const Y=p=>2.7*(5-p)+.35;let p=-.6;
+ for(const[q,R]of LIFT.entries()){wipe();stat('');p=-.6;
+  const wall=mesh(new T.CylinderGeometry(3.3,3.5,18,18,9,true,Math.PI/2,Math.PI),M('#c98a4b',{side:T.DoubleSide}),0,9,0);wall.castShadow=false;L.add(wall);for(let y=0;y<9;y++)L.add(mesh(new T.CylinderGeometry(3.24,3.24,.12,18,1,true,Math.PI/2,Math.PI),M('#9c5f2c',{side:T.DoubleSide}),0,y*2+1,0));
+  const fl=R.v.map((n,i)=>{const l=lab('?',.62,'#2a1420','#fff',true);l.position.set(-2.1,Y(i)+.95,1);L.add(box(1.5,.18,2,'#7d2d12',-2.2,Y(i)-.1,0),box(1.1,.18,2,'#7d2d12',2.3,Y(i)-.1,0),mesh(new T.SphereGeometry(.16,8,6),M('#f4b428',{emissive:'#f4b428',emissiveIntensity:.6}),2.3,Y(i)+1.1,-.6),l);return l});
+  const car=grp(box(2.1,.16,1.7,'#b5172f',0,-.08,0),box(2.2,.08,1.8,'#f4b428',0,-.2,0));for(const x of[-1,1])car.add(cyl(.03,.03,20,'#2a1420',x,10,0,5));L.add(car);
+  const pos=()=>{const y=Y(p);car.position.y=y;hero.position.set(0,0,0);hero.userData.by=y;hero.rotation.y=.2};camFn=()=>{const D=dist(7.6,7.4),y=Math.max(Y(p),2)+.6;cam.position.set(D*.16,y+1.2,D);cam.lookAt(0,y,0)};pos();
+  code(R.c,1);vars(`${R.f}(${R.v[0]})`);task(`${q+1}-мұнара. Лифт әр қабатта функцияны қайта шақырып, төмен түседі. <b>${esc(R.if)}</b> шарты орындалған қабатта <b>return</b> бас.`);if(!q)say('n мәні лифт қабатқа жеткенде ғана көрінеді. Өтіп кетсең, рекурсия тоқтамайды!');
+  let hit=false;for(;;){hit=false;ctl([['return',()=>hit=true,'mono']]);keyF=k=>{if(k==='ArrowDown')hit=true};tapF=()=>hit=true;
+   const g=await run(dt=>{p+=dt*(.75+q*.17);pos();const i=Math.round(p);if(i>=0&&i<6&&fl[i].userData.o.t==='?'){relab(fl[i],{t:`n = ${R.v[i]}`});note(8-i);stat(`Стектегі шақырулар: ${i+1}`)}if(hit){hit=false;if(i>=0)return i}if(p>R.b+.72)return 99});
+   if(g===R.b)break;
+   if(g<R.b)bad(`n = ${R.v[g]}: ${R.if} шарты әлі жалған. Түсе береміз.`);
+   else{const a=p;$('acts').replaceChildren();await tw(.5,k=>{p=a+(5.1-a)*k;pos()});bad('RecursionError! Базалық жағдайдан өтіп кеттің, шақырулар тоқтамады. Қайта бастаймыз.');await wait(1.6);fl.forEach(l=>relab(l,{t:'?'}));p=-.6;pos()}}
+  tapF=keyF=null;$('acts').replaceChildren();const a=p;await tw(.25,k=>{p=a+(R.b-a)*k;pos()});code(R.c,2);let r=R.r;relab(fl[R.b],{t:`= ${r}`,bg:'#0c86a8'});good(`Базалық жағдай! ${R.f}(${R.v[R.b]}) = ${r}. Енді жауапты жоғары көтереміз.`);await wait(.6);
+  for(let i=R.b-1;i>=0;i--){const b=p,n=R.v[i],x=R.op(n,r);await tw(.6,k=>{p=b+(i-b)*k;pos()});code(R.c,3);relab(fl[i],{t:`${n} ${R.s} ${r}`,bg:'#f4b428',fg:'#2a1420'});stat(`Стектегі шақырулар: ${i+1}`);vars(`n = ${n}, төменнен келген жауап = ${r}`);task(`Бұл қабат қандай мән қайтарады: <b>${n} ${R.s} ${r}</b>?`);
+   const o=shuf([...new Set([x,x+n+1,n*r===x?n+r:n*r])]);await must(o.map(String),o.indexOf(x),`${n} ${R.s} ${r} амалын орында.`);r=x;relab(fl[i],{t:`= ${r}`,bg:'#0c86a8',fg:'#fff'});okS()}
+  good(`${R.f}(${R.v[0]}) = ${r}. Стек босады.`);await wait(1)}
+ /* итерация: шеңбер бойымен жүгіру */
+ camFn=null;hero.userData.by=0;for(const n of[4,6]){wipe();frame(0,.9,0,11.5,6.4,.5);time('noon');const ring=mesh(new T.RingGeometry(3.3,4.7,48).rotateX(-Math.PI/2),'#f7e3b0',0,.03,0);ring.castShadow=false;L.add(ring);
+  L.add(cyl(.12,.12,2.4,'#b5172f',0,1.2,3.1),cyl(.12,.12,2.4,'#b5172f',0,1.2,4.9),box(.16,.3,2,'#f4b428',0,2.4,4));const lr=lab('r = 1',1,'#b5172f','#fff',true),li2=lab('i = 2',.8,'#2a1420','#fff',true);lr.position.set(0,2.5,0);li2.position.set(0,1.4,0);L.add(lr,li2);
+  let i=2,r=1,a=.3,out=false,ok=false;task(`Енді сол есеп циклмен, <b>n = ${n}</b>. Әр айналым — циклдің бір қадамы. <b>i &lt;= n</b> шарты жалған болғанда шеңберден шық.`);say('Мұнда жаңа шақыру жоқ: бір орында айналып, r мен i ғана өзгереді.');stat('Стектегі шақырулар: 1');hero.userData.walk=1;
+  while(!ok){ctl([['Циклден шығу',()=>out=true]]);tapF=()=>out=true;keyF=()=>out=true;
+   const g=await run(dt=>{const b=a;a+=dt*(n===4?2.3:3);hero.position.set(Math.sin(a)*4,0,Math.cos(a)*4);hero.rotation.y=a+Math.PI/2;code(FI,3);vars(`n = ${n}, i = ${i}, r = ${r}`);if(out){out=false;return i>n?1:2}if(Math.floor(b/(2*Math.PI))!==Math.floor(a/(2*Math.PI))){if(i>n)return 3;r*=i;i++;relab(lr,{t:`r = ${r}`});relab(li2,{t:`i = ${i}`});note(i)}});
+   if(g===1)ok=true;else if(g===2)bad(`i = ${i}, ал ${i} <= ${n} ақиқат. Цикл жалғасады.`);else{bad(`i = ${i}: ${i} <= ${n} жалған, цикл осы қақпада бітуі керек еді.`);ok=true}}
+  tapF=keyF=null;hero.userData.walk=0;$('acts').replaceChildren();code(FI,6);if(i>n)say(`Цикл бітті: fact(${n}) = ${r}`,'good');mood(1);await ask(['Әрі қарай'])}
+ code();vars();stat();say();task('Екі ойынның айырмасы:');$('extra').innerHTML='<table><tr><th></th><th>Рекурсия (мұнара)</th><th>Итерация (шеңбер)</th></tr><tr><td>Қайталау</td><td>өзін шақыру</td><td>цикл</td></tr><tr><td>Тоқтау</td><td>базалық жағдай</td><td>цикл шарты</td></tr><tr><td>Стектегі кадр, n = 4</td><td>4</td><td>1</td></tr></table>';await ask(['Соңғы сұрақ']);$('extra').innerHTML='';
+ await quiz('n өте үлкен болса, қай тәсіл жадты аз алады?',['Итерация: стекте бір ғана кадр болады','Рекурсия: шақырулар өздігінен өшеді','Екеуі бірдей алады'],'Дұрыс. Рекурсияда әр шақыру жауабын күтіп, стекте орын алып тұрады.')}
+
+/* ---------- 2. Көрпе мұнарасы: жұмбақ ---------- */
+const NAMES=['A','B','C'];
+function hanoiSet(n){wipe();const P=[[],[],[]],pick=[];for(let i=0;i<3;i++){const s=grp(box(3.2,.22,1.6,'#a8441f',0,.5,0),box(3.25,.1,.06,'#f4b428',0,.5,.82));for(const x of[-1.4,1.4])for(const z of[-.6,.6])s.add(cyl(.09,.07,.4,'#7d2d12',x,.2,z,6));const l=lab(NAMES[i],.7,'#b5172f');l.position.set(0,.3,1.5);const hit=mesh(new T.BoxGeometry(3.3,3.6,2),new T.MeshBasicMaterial({visible:false}),0,1.9,0);hit.castShadow=false;s.add(l,hit);s.position.x=(i-1)*3.7;s.userData.pick=i;L.add(s);pick.push(s)}
+ for(let k=n;k>=1;k--){const q=quilt(k);q.position.set(-3.7,.61+P[0].length*.48,0);L.add(q);P[0].push(q)}return P}
+const move=async(P,a,b,d=.55)=>{const q=P[a].pop(),p=q.position.clone(),y=.61+P[b].length*.48,x=(b-1)*3.7;P[b].push(q);note(q.userData.k*2);await tw(d,k=>{q.position.x=p.x+(x-p.x)*T.MathUtils.smoothstep(k,.2,.8);q.position.y=(k<.5?p.y+(3.4-p.y)*Math.min(1,k*2.6):y+(3.4-y)*Math.min(1,(1-k)*2.6))})};
+const best=(P,n,t)=>{/* келесі тиімді жүріс */const at=k=>P.findIndex(s=>s.some(q=>q.userData.k===k));let r=null;for(let k=n;k>=1;k--){const f=at(k);if(f!==t){r=[f,t];t=3-f-t}}return r};
+async function lvHanoi(){hero.position.set(-6.6,0,-1.8);frame(0,1.6,0,12.4,5);let P=hanoiSet(3),mv=0,from=null;
+ task('<b>Көрпелерді A-дан C-ге көшір.</b> Бір жолы бір көрпе ғана, үлкенін кішісінің үстіне қоюға болмайды. Жүкаяқты түрт: алдымен қайдан, сосын қайда.');say('Ең аз жүріс саны: 2³ − 1 = 7');
+ while(P[2].length<3){stat(`Жүріс: ${mv}`);const w=await new Promise(r=>{ask([...NAMES,'Көмек'],['','','','quiet']).then(r);picker=i=>{picker=null;$('acts').replaceChildren();r(i)}});
+  if(w===3){err++;if(from!==null){P[from].at(-1).position.y-=.5;from=null}const[a,b]=best(P,3,2);say(`Кеңес: ${NAMES[a]} → ${NAMES[b]}`);await move(P,a,b);mv++;continue}
+  if(from===null){if(!P[w].length){say(`${NAMES[w]} бос тұр, көрпесі бар жүкаяқты таңда.`,'bad');continue}from=w;P[w].at(-1).position.y+=.5;say(`${NAMES[w]} таңдалды. Енді қайда қоямыз?`)}
+  else{const q=P[from].at(-1);q.position.y-=.5;if(w===from){from=null;say('Таңдау алынды.');continue}const t=P[w].at(-1);if(t&&t.userData.k<q.userData.k){bad('Үлкен көрпені кішісінің үстіне қоюға болмайды.');from=null;continue}await move(P,from,w);mv++;from=null;say('')}}
+ if(mv>9)err++;stat(`Жүріс: ${mv}`);good(mv===7?'Тамаша! Ең аз жүріспен — 7 қадаммен шештің.':`Көшірдің! Жүріс саны ${mv}, ең азы 7.`);await ask(['Енді рекурсияға бұйрық беремін']);
+ P=hanoiSet(4);mv=0;stat('Жүріс: 0');const H=['def hanoi(n, a, b, c):','    if n == 0: return','    hanoi(n - 1, a, c, b)','    print(a, "→", c)','    hanoi(n - 1, b, a, c)'];
+ const go=async(n,a,b,c)=>{if(!n)return;await go(n-1,a,c,b);await move(P,a,c,.3);stat(`Жүріс: ${++mv}`);await go(n-1,b,a,c)};
+ const C=['Үстіңгі 3 көрпе: A → B','Ең үлкен көрпе: A → C','3 көрпе: B → C','Үстіңгі 3 көрпе: A → C','Ең үлкен көрпе: A → B'],W=['Ең үлкенін C-ге қою үшін алдымен үстіндегі 3 көрпені көмекші B-ге шығару керек.','Енді A-да ең үлкен көрпе жалғыз қалды, C бос тұр.','Соңында 3 көрпені B-ден ең үлкеннің үстіне әкелеміз.'],left=[0,1,2,3,4];
+ say('Рекурсия кіші есепті өзі шешеді: саған тек үш ірі бұйрық беру жеткілікті.');
+ for(let s=0;s<3;s++){code(H,s+2);task(`4 көрпе A-да тұр. <b>${s+1}-бұйрық</b> қандай болуы керек?`);const o=shuf(left);await must(o.map(i=>C[i]),o.indexOf(s),W[s],'quiet long');left.splice(left.indexOf(s),1);okS();say(s===1?'Бір ғана жүріс.':'hanoi(3) орындалып жатыр: ол да өз ішінде hanoi(2)-ні шақырады.');if(s===0)await go(3,0,2,1);else if(s===1){await move(P,0,2,.5);stat(`Жүріс: ${++mv}`)}else await go(3,1,0,2)}
+ good('Үш бұйрықпен 15 жүріс жасалды: 7 + 1 + 7 = 2⁴ − 1.');await wait(.6);await ask(['Соңғы сұрақ']);
+ await quiz('hanoi(5) неше жүріс жасайды?',['31','25','16'],'Дұрыс: 15 + 1 + 15 = 31 = 2⁵ − 1.')}
+
+/* ---------- 3. Бәйтерек: фрактал ағаш өсіру ---------- */
+const bG=new T.CylinderGeometry(.7,1,1,7).translate(0,.5,0),leafG=new T.IcosahedronGeometry(1,0);
+const treeN=(n,b)=>{let s=0;for(let i=0;i<n;i++)s+=b**i;return s};
+function tree(P,x,ghost){const m=[],lf=[],up=new T.Vector3(0,1,0),ry=new T.Quaternion(),rz=new T.Quaternion();
+ const rec=(n,len,pos,q,rad)=>{if(n===0){lf.push(new T.Matrix4().compose(pos,q,V3(.2)));return}m.push(new T.Matrix4().compose(pos,q,new T.Vector3(rad,len,rad)));const end=pos.clone().add(up.clone().applyQuaternion(q).multiplyScalar(len));for(let k=0;k<P.b;k++){ry.setFromAxisAngle(up,2*Math.PI*k/P.b+.4);rz.setFromAxisAngle(new T.Vector3(0,0,1),P.a*Math.PI/180);rec(n-1,len*P.r,end,q.clone().multiply(ry).multiply(rz),rad*.66)}};
+ rec(P.n,1.55,new T.Vector3(x,.3,0),new T.Quaternion(),.2);const g=grp(cyl(1.5,1.7,.3,ghost?'#0c86a8':'#d79a3c',x,.15,0,18));
+ const mk=(G,a,c)=>{const o=new T.InstancedMesh(G,M(c),a.length);a.forEach((k,i)=>o.setMatrixAt(i,k));o.castShadow=true;o.frustumCulled=false;g.add(o);return o};
+ g.userData={w:mk(bG,m,ghost?'#5d7f94':'#8a4b22'),l:mk(leafG,lf,ghost?'#8fd0e0':'#4f9a3a'),m:m.length,f:lf.length};L.add(g);return g}
+const V3=s=>new T.Vector3(s,s,s);
+async function lvTree(){time('am');hero.position.set(0,0,1.6);hero.rotation.y=0;
+ const O={n:[1,2,3,4,5],b:[2,3,4],a:[20,35,50],r:[.6,.7,.8]},NM={n:'n, тереңдік',b:'бұтақ саны',a:'бұрыш',r:'қысқару'},
+ G=[{t:{n:3,b:2,a:35,r:.7},s:{n:1,b:2,a:35,r:.7},k:'n',q:'Көк тұғырдағы <b>үлгі ағашты</b> қайтала. Мұнда тек <b>n</b> өзгереді: рекурсия неше деңгей тереңдейді?'},
+  {t:{n:2,b:4,a:50,r:.7},s:{n:1,b:2,a:50,r:.7},k:'nb',q:'Енді цикл әр бұтақтан <b>неше жаңа шақыру</b> жасайтынын да тап.'},
+  {t:{n:4,b:3,a:20,r:.8},s:{n:2,b:2,a:50,r:.6},k:'nbar',q:'Төрт параметрдің бәрін үлгіге келтір: тереңдік, бұтақ саны, бұрыш, қысқару.'},
+  {c:40,s:{n:2,b:2,a:35,r:.7},k:'nb',q:'Үлгі жоқ! draw() <b>дәл 40 рет</b> шақырылатын ағаш өсір. Алдымен қағазда есепте: 1 + b + b² + …'}];
+ for(const[i,g]of G.entries()){wipe();frame(0,2.6,0,12.5,6.6,.12);const P={...g.s};let me=tree(P,g.t?-3:0),tries=0;if(g.t){tree(g.t,3,1);const l=lab('Үлгі',.55,'#0c86a8');l.position.set(3,.5,1.8);L.add(l)}const ml=lab('Сенікі',.55,'#b5172f');ml.position.set(g.t?-3:0,.5,1.8);L.add(ml);hero.position.x=g.t?0:-3.4;
+  task(`${i+1}-ағаш, барлығы 4. ${g.q}`);say(i?'':'tree() әр бұтақтың ұшынан өзін қайта шақырады. n = 0 болғанда жапырақ шығып, тоқтайды.');
+  for(let ok=0;!ok;){await new Promise(res=>{const draw=()=>{code(['def tree(n, len):','    if n == 0:','        return',`    draw(len)`,`    for k in range(${P.b}):`,`        turn(${P.a})`,`        tree(n - 1, len * ${P.r})`,'',`tree(${P.n}, 100)`],-1);
+    $('extra').innerHTML=[...g.k].map(k=>`<div class="stp"><span>${NM[k]}</span><button class="b quiet" data-k="${k}" data-d="-1" aria-label="${NM[k]}: азайту">−</button><b>${P[k]}</b><button class="b quiet" data-k="${k}" data-d="1" aria-label="${NM[k]}: көбейту">+</button></div>`).join('');
+    $('extra').querySelectorAll('button').forEach(b=>{const o=O[b.dataset.k],j=o.indexOf(P[b.dataset.k])+ +b.dataset.d;b.disabled=j<0||j>=o.length;b.onclick=()=>{P[b.dataset.k]=o[j];ping(300+j*60,0,.12);draw();$('extra').querySelector(`[data-k="${b.dataset.k}"][data-d="${b.dataset.d}"]`)?.focus()}})};draw();
+    ask(['Ағашты өсіру']).then(res)});
+   $('extra').querySelectorAll('button').forEach(b=>b.disabled=true);L.remove(me);me=tree(P,g.t?-3:0);const u=me.userData;u.w.count=u.l.count=0;let lastN=0;await tw(1.7,k=>{u.w.count=Math.ceil(u.m*k);u.l.count=Math.floor(u.f*k);const s=Math.floor(k*9);if(s!==lastN){lastN=s;note(s)}stat(`draw() шақырылды: ${u.w.count}`)},1);tries++;
+   if(g.t){const k=[...g.k].find(k=>P[k]!==g.t[k]);if(!k)ok=1;else{if(tries>1)err++;badS();mood(2);say({n:P.n<g.t.n?'Үлгіде бұтақтану деңгейі көбірек: n-ді арттыр.':'Үлгіде бұтақтану деңгейі азырақ: n-ді кеміт.',b:'Діңнің ұшынан неше бұтақ шығатынын сана.',a:P.a<g.t.a?'Үлгінің бұтақтары кеңірек жайылған.':'Үлгінің бұтақтары тігірек өскен.',r:P.r<g.t.r?'Үлгінің бұтақтары баяуырақ қысқарады.':'Үлгінің бұтақтары тезірек қысқарады.'}[k],'bad')}}
+   else{const c=treeN(P.n,P.b);if(c===g.c)ok=1;else{if(tries>1)err++;badS();mood(2);say(`${Array.from({length:P.n},(_,j)=>P.b**j).join(' + ')} = ${c}. Керегі 40.`,'bad')}}}
+  $('extra').innerHTML='';const c=treeN(P.n,P.b);good(`Дәл келді! draw() шақырулары: ${Array.from({length:P.n},(_,j)=>P.b**j).join(' + ')} = ${c}.`);await ask([i<3?'Келесі ағаш':'Аяқтау'])}}
+
+/* ---------- 4. Ұшқыш кілем: көпіршікті ---------- */
+const BUB=['def bubble_sort(a):','    n = len(a)','    for i in range(n - 1):','        for j in range(n - 1 - i):','            if a[j] > a[j + 1]:','                a[j], a[j + 1] = a[j + 1], a[j]'];
+async function lvCarpet(){const a=[5,2,8,1,6,3],n=a.length;let sp=9.5,x=0,lane=0,sw=0,cm=0;
+ const rt=orn('#d79a3c','#f7e3b0',2);rt.wrapT=T.RepeatWrapping;rt.repeat.set(1,14);L.add(flat(8.4,96,new T.MeshLambertMaterial({map:rt}),0,.03,-36));
+ const side=[];for(let i=0;i<16;i++){const s=i%2?1:-1,o=i%4===0?yurt(1.3):i%4===1?grp(cyl(.08,.08,3.4,'#7d2d12',0,1.7,0,6),box(.9,.55,.04,QC[i%4],.45,3,0)):grp(mesh(new T.IcosahedronGeometry(rnd(.5,1.1),0),'#a9a7a3',0,.4,0));o.position.set(s*rnd(6.5,12),0,-i*5.2);L.add(o);side.push(o)}
+ const car=grp(mesh(new T.BoxGeometry(2.3,.1,3.2),new T.MeshLambertMaterial({map:orn('#b5172f','#ffd166',2)}),0,0,0));for(let k=-5;k<=5;k++)car.add(box(.08,.04,.3,'#f4b428',k*.21,0,1.7),box(.08,.04,.3,'#f4b428',k*.21,0,-1.7));L.add(car);
+ let my=null;const carry=v=>{if(my)car.remove(my);my=balbal(v);my.scale.setScalar(.62);my.position.set(0,.05,-.9);my.rotation.y=0;my.userData.L.position.set(0,my.userData.h+.7,0);relab(my.userData.L,{bg:'#b5172f',h:1.05});car.add(my)};
+ const cy=()=>1+Math.sin(tt*3)*.08,fly=dt=>{x+=(lane*2.15-x)*Math.min(1,dt*7);car.position.set(x,cy(),0);car.rotation.z=-(lane*2.15-x)*.14;hero.position.set(x,0,.7);hero.userData.by=cy();hero.rotation.y=Math.PI;rt.offset.y+=dt*sp/6.86;for(const o of side){o.position.z+=dt*sp;if(o.position.z>10)o.position.z-=83}};
+ camFn=()=>{const D=Math.max(10.5,dist(8.6,4)*.8);cam.position.set(x*.7,5.3,D);cam.lookAt(x*.6,1.5,-7)};
+ const go=d=>{lane=d;ping(d<0?330:440,0,.1)};keyF=k=>{if(k==='ArrowLeft')go(-1);if(k==='ArrowRight')go(1)};tapF=u=>go(u<.5?-1:1);const btn=()=>ctl([['← Ауыстыру',()=>go(-1)],['Қалдыру →',()=>go(1),'alt']]);
+ say('Кілемдегі тас — a[j], алдағы тас — a[j + 1]. Кілемдегі үлкен болса, сол қақпаға («Ауыстыру») ұш, әйтпесе оңға.');
+ for(let i=0;i<n-1;i++){let f=0;carry(a[0]);
+  for(let j=0;j<n-1-i;j++){lane=0;const A=a[j],B=a[j+1],g=grp();for(const[s,t,c]of[[-1,'Ауыстыру','#b5172f'],[1,'Қалдыру','#0c86a8']]){for(const q of[.95,3.4])g.add(cyl(.13,.16,3,c,s*q,1.5,0,8));g.add(box(2.7,.34,.3,'#f4b428',s*2.17,3.05,0));const l=lab(t,.62,c);l.position.set(s*2.17,3.75,0);g.add(l)}
+   const st=balbal(B);st.scale.setScalar(.8);st.userData.L.position.set(0,st.userData.h+.9,0);relab(st.userData.L,{h:1.25,bg:'#2a1420'});g.add(st);g.position.z=-40;L.add(g);
+   btn();code(BUB,4);vars(`i = ${i}, j = ${j}`);task(`${i+1}-өту. Кілемде <b>${A}</b>, алда <b>${B}</b>. ${A} &gt; ${B} ме?`);stat(`a = [${a.join(', ')}]`);
+   await run(dt=>{fly(dt);g.position.z+=dt*sp;if(g.position.z>-.6)return 1});cm++;const want=A>B?-1:1;
+   if(lane===want){okS();say(A>B?`${A} > ${B}: ${B} артта қалды, ${A} әрі ұшады.`:`${A} < ${B}: рет дұрыс, енді ${B} тасын аламыз.`,'good')}
+   else bad(lane===0?`Қақпаны таңдап үлгермедің. ${A} > ${B} ${A>B?'ақиқат, «Ауыстыру» керек еді.':'жалған, «Қалдыру» керек еді.'}`:A>B?`${A} > ${B}, орындарын ауыстыру керек еді.`:`${A} > ${B} жалған, ауыстырудың қажеті жоқ еді.`);
+   if(A>B){[a[j],a[j+1]]=[B,A];f=1;sw++}else carry(B);lane=0;await run(dt=>{fly(dt);g.position.z+=dt*sp;if(g.position.z>9)return 1});L.remove(g);sp=Math.min(14,sp+.35)}
+  const v=a[n-1-i];stat(`a = [${a.join(', ')}]`);say(`${i+1}-өту бітті: ${v} өзінің соңғы орнында, оны енді тексермейміз.`,'good');let w=0;await run(dt=>{fly(dt);w+=dt;if(w>1.3)return 1});if(!f)break}
+ $('acts').replaceChildren();keyF=tapF=null;onTick=fly;stat(`Салыстыру: ${cm}   Алмасу: ${sw}`);task('Ұшу аяқталды, массив реттелді: <b>['+a.join(', ')+']</b>');await ask(['Екі сұраққа жауап беру']);
+ await quiz('Бірінші өтуден кейін қай элемент міндетті түрде өз орнында тұрады?',['Ең үлкен элемент','Ең кіші элемент','Ортаңғы элемент'],'Дұрыс: үлкен тас кілемде соңына дейін ұшып барады.');
+ await quiz('Бір өтуде бірде-бір рет «Ауыстыру» қақпасына кірмедің. Бұл нені білдіреді?',['Массив реттелген, тоқтауға болады','Кодта қате бар','Барлық элемент бірдей'],'Дұрыс: осы тексеру қосылса, реттелген массивке n − 1 салыстыру ғана жетеді.')}
+
+/* ---------- 5. Жамбы ату: таңдау ---------- */
+const SEL=['def selection_sort(a):','    n = len(a)','    for i in range(n - 1):','        m = i','        for j in range(i + 1, n):','            if a[j] < a[m]:','                m = j','        a[i], a[m] = a[m], a[i]'];
+async function lvArcher(){hero.visible=false;const n=5;
+ const bow=grp(mesh(new T.TorusGeometry(.5,.025,6,20,Math.PI),'#7d2d12'),mesh(new T.CylinderGeometry(.006,.006,1,4).rotateZ(Math.PI/2),'#fff'),mesh(new T.CylinderGeometry(.012,.012,.8,5),'#f4b428',0,.2,0));bow.position.set(.25,-.62,-1.9);bow.rotation.set(-.9,0,-.25);bow.traverse(o=>o.castShadow=false);cam.add(bow);
+ for(const R of[1,2]){wipe();frame(0,2.5,-1,13.4,5.4,.05);const v=uniq(n,two),X=i=>(i-2)*2.5,ZZ=i=>-1-(i%2)*1.3,A=[];
+  for(let i=0;i<n;i++){L.add(cyl(.07,.1,4.7,'#7d2d12',X(i)-.95,2.35,ZZ(i),6),box(1.25,.09,.09,'#7d2d12',X(i)-.4,4.65,ZZ(i)));const h=grp(cyl(.02,.02,1.5,'#2a1420',0,-.75,0,4),mesh(new T.SphereGeometry(.55,10,8).scale(1.15,.75,.6),'#e9edf2',0,-2,0),cyl(.5,.35,.3,'#c3cbd6',0,-1.62,0,10)),l=lab(R===1?v[i]:'?',.78);l.position.set(0,-2,.7);h.add(l);h.position.set(X(i),4.6,ZZ(i));h.userData={v:v[i],l,pick:h,s:i*1.7,on:1};L.add(h);A.push(h)}
+  const sway=()=>A.forEach(h=>h.rotation.z=h.userData.on?Math.sin(tt*(R===1?1.5:.9)+h.userData.s)*.3:0);let shot=0;
+  say(R===1?'Дәстүрлі жамбы ату! Тербелген жамбыны дәл түрт. Әр атуға 9 секунд.':'Енді компьютер сияқты ойна: ол массивті біртіндеп қарайды, бір сәтте бір ғана санды көреді. Есіңде сақта!');
+  for(let i=0;i<n-1;i++){const m=()=>A.reduce((b,h,k)=>k>=i&&h.userData.v<A[b].userData.v?k:b,i);
+   if(R===2){task(`<b>i = ${i}.</b> Сандар бір-бірден ашылады. Ең кішісін есте сақта.`);code(SEL,5);for(let j=i;j<n;j++){const h=A[j];relab(h.userData.l,{t:String(h.userData.v),bg:'#f4b428',fg:'#2a1420'});note(j+2);let q=0;await run(dt=>{sway();q+=dt;if(q>.95)return 1});relab(h.userData.l,{t:'?',bg:'#2a1420',fg:'#fff'})}}
+   code(SEL,5);task(`<b>i = ${i}.</b> ${R===1?'Атылмаған жамбылардың ішінен':'Есіңе түсір:'} <b>ең кіші санды</b> ат!`);let hit=null,left=9;
+   for(;;){hit=null;left=9;picker=h=>hit=h;ctl(A.map((h,k)=>[`a[${k}]`,()=>hit=h,'mono quiet']).slice(i));
+    const g=await run(dt=>{sway();if(R===1){left-=dt;stat(`Уақыт: ${Math.ceil(left)}   Ату: ${shot}`)}else stat(`Ату: ${shot}`);if(hit)return hit;if(R===1&&left<=0)return 0});
+    picker=null;$('acts').replaceChildren();if(!g){bad(`Уақыт бітті. Ең кішісі — ${A[m()].userData.v}, енді соны ат.`);continue}
+    shot++;const ar=grp(cyl(.03,.03,1.4,'#f4b428',0,0,0,5),mesh(new T.ConeGeometry(.09,.25,5),'#b5172f',0,.8,0)),s=cam.position.clone().add(new T.Vector3(.3,-.6,-1)),e=new T.Vector3();g.userData.l.getWorldPosition(e);ar.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),e.clone().sub(s).normalize());L.add(ar);ping(700,0,.12);await tw(.22,k=>ar.position.lerpVectors(s,e,k),1);L.remove(ar);
+    const k=A.indexOf(g);if(k===m())break;bad(k<i?'Бұл жамбы өз орнында тұр, реттелген бөлікке тимейміз.':R===1?`${g.userData.v} ең кішісі емес, одан кіші сан бар.`:`Ол ${g.userData.v} еді. Одан кіші сан бар.`)}
+   const k=m(),a=A[i],b=A[k];b.userData.on=0;b.rotation.z=0;relab(b.userData.l,{t:String(b.userData.v),bg:'#0c86a8',fg:'#fff'});code(SEL,7);if(k!==i){good(`${b.userData.v} табылды! Ол i = ${i} орнына көшеді, бір-ақ алмасу.`);[A[i],A[k]]=[b,a];const p=a.position.clone(),q=b.position.clone();await tw(.7,t=>{a.position.lerpVectors(p,q,t);b.position.lerpVectors(q,p,t);b.position.z+=Math.sin(t*Math.PI)*1.6;sway()})}else good(`${b.userData.v} онсыз да өз орнында: алмасу керек емес.`);let q=0;await run(dt=>{sway();q+=dt;if(q>.7)return 1})}
+  const z=A[n-1];z.userData.on=0;z.rotation.z=0;relab(z.userData.l,{t:String(z.userData.v),bg:'#0c86a8',fg:'#fff'});task(`Реттелді: <b>[${A.map(h=>h.userData.v).join(', ')}]</b>`);await ask([R===1?'2-кезең: жасырын сандар':'Соңғы сұрақтар'])}
+ await quiz('Массив әуелден реттелген болса, таңдау сұрыптауының салыстыру саны азая ма?',['Жоқ, бәрібір n(n − 1) / 2 болады','Иә, n − 1 болады','Иә, 0 болады'],'Дұрыс: минимумды табу үшін қалғанын түгел қарап шығу керек.');
+ await quiz('n элемент үшін ең көп дегенде неше алмасу жасалады?',['n − 1','n(n − 1) / 2','n²'],'Дұрыс: әр өтуде бір ғана алмасу.')}
+
+/* ---------- 6. Бүркіт әкелген бағана: кірістіру ---------- */
+const INS=['def insertion_sort(a):','    for i in range(1, len(a)):','        key = a[i]','        j = i - 1','        while j >= 0 and a[j] > key:','            a[j + 1] = a[j]','            j -= 1','        a[j + 1] = key'];
+async function lvEagle(){const a=shuf([1,2,3,4,5,6,7,8]),n=a.length,G=1.42;frame(0,3.7,0,n*G+1.4,9.4,.08);hero.position.set(-5.4,0,-2.6);
+ const col=v=>{const h=.5+v*.34,g=grp(mesh(new T.BoxGeometry(1.15,h,1.15),new T.MeshLambertMaterial({map:orn(QC[v%4],v%4===1?'#7d0c20':'#fff3d3',1,['qynyr','muiz','qaz','qynyr'][v%4])}),0,h/2,0),box(1.25,.12,1.25,'#7d2d12',0,.06,0),box(1.25,.12,1.25,'#7d2d12',0,h,0)),l=lab(v,.72);l.position.set(0,Math.min(h/2,1.1),.9);g.add(l);g.userData={v,h,l};L.add(g);return g};
+ const row=[col(a[0])];let mvs=0;say('Бүркіт key бағанасын әкеле жатыр. Саңылауды солға-оңға жылжытып, бағананы реттелген қатардағы дұрыс орнына түсір.');
+ const X=(i,m)=>(i-(m-1)/2)*G;
+ for(let i=1;i<n;i++){const k=col(a[i]);relab(k.userData.l,{bg:'#b5172f'});let y=8,g=row.length,fast=false,ok=0;const T0=Math.max(4.2,8-i*.55);k.position.set(X(g,g+1),y,0);const R=row.filter(c=>c.userData.v<a[i]).length;
+  const mv=d=>{const q=Math.min(row.length,Math.max(0,g+d));if(q!==g){g=q;ping(300+g*40,0,.1)}};keyF=q=>{if(q==='ArrowLeft')mv(-1);if(q==='ArrowRight')mv(1);if(q==='ArrowDown')fast=true};tapF=u=>mv(u<.5?-1:1);
+  code(INS,4);vars(`i = ${i}, key = ${a[i]}`);task(`key = <b>${a[i]}</b>. Одан үлкендер оңға жылжиды. Саңылау қайда болуы керек?`);stat(`Реттелген бөлік: ${row.length} / ${n}   Жылжыту: ${mvs}`);
+  while(!ok){fast=false;ctl([['← Солға',()=>mv(-1),'alt tri'],['Түсіру',()=>fast=true,'tri'],['Оңға →',()=>mv(1),'alt tri']]);
+   await run(dt=>{y-=dt*(fast?16:8/T0);k.position.set(k.position.x+(X(g,row.length+1)-k.position.x)*Math.min(1,dt*12),Math.max(0,y),0);row.forEach((c,q)=>c.position.x+=(X(q+(q>=g?1:0),row.length+1)-c.position.x)*Math.min(1,dt*12));eagleAt=[k.position.x,k.position.y+k.userData.h+.6,0];if(y<=0)return 1});
+   if(g===R)ok=1;else{const l=row[g-1]?.userData.v,r=row[g]?.userData.v;bad(l>a[i]?`Сол жағында ${l} тұр, ол ${a[i]} санынан үлкен. Солға жылжыт.`:`Оң жағында ${r} тұр, ол ${a[i]} санынан кіші. Оңға жылжыт.`);await tw(.5,q=>{y=5.5*q;k.position.y=y;eagleAt=[k.position.x,y+k.userData.h+.6,0]})}}
+  mvs+=row.length-R;row.splice(R,0,k);row.forEach((c,q)=>c.position.x=X(q,row.length));relab(k.userData.l,{bg:'#0c86a8'});code(INS,7);good(row.length-1-R?`${a[i]} орнына түсті, ${row.length-1-R} элемент оңға жылжыды.`:`${a[i]} бәрінен үлкен: жылжыту керек болмады.`);const e=[...eagleAt];await tw(.5,q=>eagleAt=[e[0]+q*5,e[1]+q*5,-q*4])}
+ keyF=tapF=null;eagleAt=null;row.forEach(c=>relab(c.userData.l,{bg:'#0c86a8'}));stat(`Жылжыту: ${mvs}`);task('Қатар реттелді!');await ask(['Екі сұраққа жауап беру']);
+ await quiz('Кірістіру сұрыптауы қай жағдайда ең жылдам?',['Массив реттелген немесе реттелгенге жақын болса','Массив кему ретімен тұрса','Кез келген массивте бірдей'],'Дұрыс: әр key бір салыстырудан кейін орнында қалады.');
+ await quiz('Массив кему ретімен берілсе, i-қадамда неше жылжыту болады?',['i','1','0'],'Дұрыс: алдындағы i элементтің бәрі key-ден үлкен.')}
+
+/* ---------- 7. Ат бәйгесі: тиімділік ---------- */
+const AL=['Көпіршікті','Таңдау','Кірістіру'];
+const trace=(k,v)=>{const id=v.map((_,i)=>i),o=[],n=v.length;let c=0,w=0;const g=i=>v[id[i]],C=(i,j)=>{c++;o.push({i,j})},Wr=q=>{for(let t=0;t<q;t++){w++;o.push({ord:[...id]})}},X=(i,j)=>{[id[i],id[j]]=[id[j],id[i]]};
+ if(k===0)for(let i=0;i<n-1;i++){let f=0;for(let j=0;j<n-1-i;j++){C(j,j+1);if(g(j)>g(j+1)){X(j,j+1);Wr(2);f=1}}if(!f)break}
+ if(k===1)for(let i=0;i<n-1;i++){let m=i;for(let j=i+1;j<n;j++){C(m,j);if(g(j)<g(m))m=j}if(m!==i){X(i,m);Wr(2)}}
+ if(k===2)for(let i=1;i<n;i++){let j=i;while(j>0){C(j-1,j);if(g(j-1)>g(j)){X(j-1,j);Wr(1);j--}else break}if(j!==i)Wr(1)}
+ return{o,c,w,t:c+w,out:id.map(i=>v[i])}};
+const bars=t=>{const m=Math.max(...t.flatMap(x=>[x.c,x.w]),1);return t.map((x,i)=>`<div class="row"><strong>${AL[i]}</strong><div class="bar"><s style="width:${x.c/m*52}%"></s>${x.c} салыстыру</div><div class="bar w"><s style="width:${x.w/m*52}%"></s>${x.w} жазу</div></div>`).join('')};
+const HC=['#d3202f','#0c86a8','#e0608a'];
+const horse=(c,coat)=>{const g=grp(box(1.5,.62,.55,coat,0,1.15,0),box(.75,.08,.62,c,-.05,1.5,0)),nk=box(.38,.95,.36,coat,.85,1.65,0),hd=box(.62,.32,.3,coat,1.2,2.08,0),mane=box(.12,.9,.14,'#2a1420',.62,1.78,0),tail=box(.14,.75,.16,'#2a1420',-.86,1,0);nk.rotation.z=-.5;mane.rotation.z=-.5;hd.rotation.z=-.35;tail.rotation.z=-.5;
+ const legs=[[.55,.16],[.55,-.16],[-.55,.16],[-.55,-.16]].map(([x,z])=>{const l=grp(box(.16,.9,.16,coat,0,-.42,0),box(.18,.12,.18,'#2a1420',0,-.85,0));l.position.set(x,.92,z);g.add(l);return l});
+ g.add(nk,hd,mane,tail,cyl(.12,.3,.75,c,-.05,1.9,0,8),mesh(new T.SphereGeometry(.2,10,8),'#f0bd92',-.02,2.42,0),cyl(.09,.22,.3,'#fffaf0',-.02,2.68,0,4));g.userData={legs};return g};
+async function race(v){wipe();const D=62,t=[0,1,2].map(k=>trace(k,v)),rt=orn('#d79a3c','#e8bd6a',4);rt.wrapT=T.RepeatWrapping;rt.repeat.set(8,1);
+ L.add(flat(64,8.4,new T.MeshLambertMaterial({map:rt}),0,.03,0));const H=t.map((_,k)=>{const h=horse(HC[k],['#6b3a1e','#d9d2c4','#3b2a24'][k]);h.position.set(-3,0,(k-1)*2.6);const l=lab(AL[k],.72,HC[k]);l.position.set(-.1,3.3+(2-k)*.55,0);h.add(l);h.userData.l=l;L.add(h);return h});
+ const fin=grp(cyl(.14,.14,5,'#b5172f',0,2.5,-4.4),cyl(.14,.14,5,'#b5172f',0,2.5,4.4),box(.2,.9,9,'#b5172f',0,4.7,0));const fl=lab('Мәре',1,'#f4b428','#2a1420');fl.position.set(0,5.9,0);fin.add(fl);fin.position.x=D-3;L.add(fin);
+ const post=Array.from({length:14},(_,i)=>{const p=grp(cyl(.07,.07,1.1,'#fff',0,.55,0,6),box(3.6,.09,.07,'#fff',1.8,.95,0));p.position.set(-24+i*3.6,0,-4.9);L.add(p);return p});
+ frame(.4,2,0,14.5,7.4,.26);hero.visible=false;$('extra').innerHTML='';
+ return{t,go:()=>new Promise(res=>{const m=Math.min(...t.map(x=>x.t)),pos=[0,0,0];let e=0,end=0,P=0;$('extra').innerHTML=AL.map((a,k)=>`<div class="trk"><span>${a}</span><i><s id="tk${k}" style="background:${HC[k]}"></s></i></div>`).join('');
+  onTick=dt=>{e+=dt;pos.forEach((_,k)=>{const pr=e/6.5*m/t[k].t;pos[k]=Math.min(D,D*pr*(1-.18*Math.sin(Math.min(1,pr)*Math.PI*2)/2));const el=$('tk'+k);if(el)el.style.width=Math.min(100,pos[k]/D*100)+'%'});const o=P;P=Math.min(D,Math.max(...pos));const d=P-o;
+   H.forEach((h,k)=>{h.position.x=pos[k]-P+(end?0:0)+1.6*Math.min(1,e)-3*(1-Math.min(1,e));const run=pos[k]<D;h.position.y=run?Math.abs(Math.sin(e*9+k))*.22:0;h.rotation.z=run?Math.sin(e*9+k)*.06:0;h.userData.legs.forEach((l,i)=>l.rotation.z=run?Math.sin(e*13+k+(i<2?0:2.2)+(i%2)*.5)*.85:0)});
+   fin.position.x=D-P+1.6;rt.offset.x+=d/8;post.forEach(p=>{p.position.x-=d;if(p.position.x<-24)p.position.x+=50.4});if((e*6|0)!==((e-dt)*6|0)&&!end)ping(110,0,.05);
+   stat(`Орындалған қадам: ${Math.min(m,Math.round(Math.max(...pos)/D*m))}`);if(P>=D&&!end)end=e;if(end&&e>end+1){onTick=null;H.forEach((h,k)=>relab(h.userData.l,{t:`${AL[k]}: ${t[k].t} қадам`}));res()}}})}}
+async function lvRace(){
+ const rs=[{v:[1,2,3,4,5,6,7,8],q:'Массив <b>әуел бастан реттелген</b>',a:[0,2],w:'Таңдау реттелген массивте де минимумды түгел іздейді: 28 салыстыру. Көпіршікті мен кірістіруге 7 жетеді, екеуі қатар келді.'},
+  {v:[2,3,4,5,6,7,8,1],q:'Массив <b>реттелгенге жақын</b>, тек 1 соңында',a:[2],w:'Кірістіру 1 санын бір-ақ айналымда басына жылжытты. Көпіршікті оны әр өтуде бір қадам ғана солға жылжытады.'},
+  {v:[8,7,6,5,4,3,2,1],q:'Массив <b>кему ретімен</b> тұр',a:[1],w:'Салыстыру үшеуінде де 28, бірақ таңдау 4 алмасумен (8 жазумен) тынды.'}];
+ say('Әр тұлпар — бір алгоритм. Қадамы (салыстыру + жазу) азы бірінші келеді. Көпіршікті алмасу болмаса, ерте тоқтайды.');
+ for(const[i,x]of rs.entries()){const r=await race(x.v);code();stat('');task(`${i+1}-бәйге. ${x.q}: <b>[${x.v.join(', ')}]</b>. Қай тұлпарға мінесің?`);
+  const g=await ask(AL,['','alt','quiet']);say(`Сенің тұлпарың: ${AL[g]}. Шап!`);await r.go();if(x.a.includes(g)){winS();good('Жеңіс! '+x.w)}else bad('Бұл жолы озбадың. '+x.w);$('extra').innerHTML=bars(r.t);await ask([i<2?'Келесі бәйге':'Қорытынды кесте'])}
+ task('<b>Тиімділік кестесі.</b> n екі есе өссе, n² жұмысы төрт есе өседі.');say('Көпіршіктінің n нәтижесі — ерте тоқтайтын нұсқасы үшін.');
+ $('extra').innerHTML='<table><tr><th></th><th>Ең жақсы</th><th>Орташа</th><th>Ең нашар</th></tr><tr><td>Көпіршікті</td><td>n</td><td>n²</td><td>n²</td></tr><tr><td>Таңдау</td><td>n²</td><td>n²</td><td>n²</td></tr><tr><td>Кірістіру</td><td>n</td><td>n²</td><td>n²</td></tr></table>';
+ if(await ask(['Деңгейді аяқтау','Өз тәжірибемді жасау'],['','alt'])===0)return;
+ for(let n=8,k='r';;){task('<b>Зертхана.</b> Массив түрі мен өлшемін таңдап, жарысты қайта өткіз.');
+  $('extra').insertAdjacentHTML('afterbegin',`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"><label for="kind">Түрі<select id="kind"><option value="r">кездейсоқ</option><option value="s">реттелген</option><option value="d">кему ретімен</option></select></label><label for="size">Өлшемі<select id="size"><option>4</option><option>6</option><option>8</option><option>9</option></select></label></div>`);$('kind').value=k;$('size').value=n;
+  const g=await ask(['Жарысты бастау','Деңгейді аяқтау'],['','quiet']);if(g)return;n=+$('size').value;k=$('kind').value;let v=Array.from({length:n},(_,i)=>i+1);v=k==='r'?shuf(v):k==='d'?v.reverse():v;const r=await race(v);$('extra').innerHTML='';say(`Массив: ${v.join(', ')}`);await r.go();$('extra').innerHTML=bars(r.t);const b=Math.min(...r.t.map(x=>x.t));good('Ең аз қадам: '+AL.filter((_,i)=>r.t[i].t===b).join(' мен ')+` (${b}).`)}}
+
+/* ---------- 8. Python көпірі ---------- */
+const sortView=n=>{frame(-.5,1.75,0,n*1.65+2.6,5.7);hero.position.set(-(n*1.65)/2-1.3,0,-2)};
+const EX=[(c,a)=>{const n=a.n;for(let i=0;i<n-1;i++)for(let j=0;j<[n-1-i,n,i][c[0]];j++){const x=a.g(j),y=a.g(j+1);a.c(j,j+1);if([x>y,x<y,x===y][c[1]]){if(c[2]===0)a.x(j,j+1);else if(c[2]===1)a.s(j,y);else a.s(j+1,x)}}},
+ (c,a)=>{const n=a.n;for(let i=0;i<n-1;i++){let m=i;const[f,t]=[[i+1,n],[0,n],[0,i]][c[0]];for(let j=f;j<t;j++){const x=a.g(j);a.c(j,m);if([x<a.g(m),x>a.g(m),x<a.g(i)][c[1]])m=[j,m,x][c[2]]}a.g(m);a.x(i,m)}},
+ (c,a)=>{for(let i=1;i<a.n;i++){const k=a.g(i);let j=i-1;const ok=()=>{if(c[0]<2&&j<0)return false;const x=a.g(j);a.c(j,i);return c[0]===1?x<k:x>k};while(ok()){if(c[1]===0)a.s(j+1,a.g(j));else a.s(j,a.g(j+1));j--}a.s([j+1,j,i][c[2]],k)}}];
+const sim=(k,c,v)=>{const d=[...v],n=d.length,o=[],f=i=>{const q=i<0?i+n:i;if(q<0||q>=n)throw'IndexError';return q};let e='';const a={n,g:i=>d[f(i)],c:(i,j)=>o.push({c:[f(i),f(j)]}),x:(i,j)=>{i=f(i);j=f(j);if(i!==j){[d[i],d[j]]=[d[j],d[i]];o.push({x:[i,j]})}},s:(i,q)=>{i=f(i);if(d[i]!==q){d[i]=q;o.push({s:[i,q]})}}};try{EX[k](c,a)}catch(q){if(q!=='IndexError')throw q;e=q}return{d,o,e}};
+const sorted=v=>v.every((x,i)=>!i||v[i-1]<=x);
+const passes=(k,c)=>[[5,2,8,1,6],[1,2,3],[3,1,2,9,4,7],[9,7,5,3,1]].every(v=>{const r=sim(k,c,v);return!r.e&&sorted(r.d)&&[...v].sort().join()===[...r.d].sort().join()});
+const PG=[{t:'<b>Көпіршікті сұрыптау.</b> Бос орындарды толтырып, іске қос: балбалдар сенің кодыңмен қозғалады.',l:['def bubble_sort(a):','    n = len(a)','    for i in range(n - 1):','        for j in range(@0):','            if @1:','                @2'],g:[['n - 1 - i','n','i'],['a[j] > a[j + 1]','a[j] < a[j + 1]','a[j] == a[j + 1]'],['a[j], a[j + 1] = a[j + 1], a[j]','a[j] = a[j + 1]','a[j + 1] = a[j]']]},
+ {t:'<b>Таңдау сұрыптауы.</b> m — реттелмеген бөліктегі минимумның индексі.',l:['def selection_sort(a):','    n = len(a)','    for i in range(n - 1):','        m = i','        for j in @0:','            if @1:','                @2','        a[i], a[m] = a[m], a[i]'],g:[['range(i + 1, n)','range(n)','range(i)'],['a[j] < a[m]','a[j] > a[m]','a[j] < a[i]'],['m = j','j = m','m = a[j]']]},
+ {t:'<b>Кірістіру сұрыптауы.</b> key-ден үлкен элементтер оңға жылжиды.',l:['def insertion_sort(a):','    for i in range(1, len(a)):','        key = a[i]','        j = i - 1','        while @0:','            @1','            j -= 1','        @2'],g:[['j >= 0 and a[j] > key','j >= 0 and a[j] < key','a[j] > key'],['a[j + 1] = a[j]','a[j] = a[j + 1]'],['a[j + 1] = key','a[j] = key','a[i] = key']]}];
+const BR=[{t:'Көпіршікті сұрыптау',l:BUB,x:['            if a[j] < a[j + 1]:','                a[j] = a[j + 1]'],h:['Функция анықтамасынан бастаймыз.','Алдымен массив ұзындығы керек.','Сыртқы цикл өтулерді санайды.','Ішкі цикл көрші жұптарды аралайды.','Өсу реті үшін сол жақтағысы үлкен бе деп тексереміз.','Шарт орындалса, екеуін бір жолда ауыстырамыз.']},
+ {t:'Таңдау сұрыптауы',l:SEL,x:['            if a[j] > a[m]:','                m = a[j]'],h:['Функция анықтамасынан бастаймыз.','Алдымен массив ұзындығы керек.','Сыртқы цикл реттелетін орынды таңдайды.','Минимум деп әуелі i-ді аламыз.','Қалған элементтерді аралаймыз.','Кішірек элемент іздейміз.','Минимумның индексін жаңартамыз.','Ішкі цикл біткен соң бір рет алмастырамыз.']},
+ {t:'Кірістіру сұрыптауы',l:INS,x:['        a[j] = key','        while j >= 0 and a[j] < key:'],h:['Функция анықтамасынан бастаймыз.','Цикл 1-индекстен басталады.','Кірістірілетін элементті key-ге сақтаймыз.','Салыстыру key-дің сол жағынан басталады.','key-ден үлкен элементтер біткенше қайталаймыз.','Үлкен элемент оңға жылжиды.','Келесі сол жақ элементке өтеміз.','Босаған орынға key қойылады.']}];
+const tab=t=>t.replace(/^( {4})+/,m=>'⇥'.repeat(m.length/4)+' ');
+async function lvBridge(){
+ for(const[q,B]of BR.entries()){wipe();flora.visible=false;stat('');const N=B.l.length,W=1.25,x0=-N*W/2,X=i=>x0+(i+.5)*W;time(['am','noon','gold'][q]);frame(0,.9,0,N*W+5.2,5.4,.3);
+  L.add(flat(N*W,30,M(['#1f8fb8','#2a9d8f','#3b7fc4'][q],{emissive:'#0c5a78',emissiveIntensity:.35}),0,.04,0));for(const s of[-1,1]){L.add(box(8,.7,30,'#c79a45',s*(N*W/2+4),.3,0));for(let i=0;i<6;i++)L.add(mesh(new T.IcosahedronGeometry(rnd(.3,.6),0),'#a9a7a3',s*(N*W/2+rnd(-.1,.5)),.3,rnd(-9,6)))}
+  const wv=Array.from({length:16},()=>{const w=flat(rnd(.6,1.4),.07,'#bfe9f5',rnd(-N*W/2+1,N*W/2-1),.06,rnd(-12,6));L.add(w);return w});onTick=dt=>wv.forEach(w=>{w.position.z+=dt*1.1;if(w.position.z>7)w.position.z=-12});
+  const goal=yurt(1.1);goal.position.set(N*W/2+3,.65,-2.2);L.add(goal);hero.position.set(x0-.8,0,0);hero.userData.by=.65;hero.rotation.y=Math.PI/2;const done=[];
+  const step=async x=>{const a=hero.position.x;hero.userData.walk=1;await tw(.35,k=>hero.position.x=a+(x-a)*k,1);hero.userData.walk=0};
+  const plank=(i,c)=>{const p=grp(box(W*.94,.16,2.2,c,0,0,0),box(W*.94,.05,.1,'#f4b428',0,.1,1.05),box(W*.94,.05,.1,'#f4b428',0,.1,-1.05));p.position.set(X(i),6,0);L.add(p);return p};
+  say(q?'':'Әр дұрыс жол — көпірдің бір тақтайы. Қате жол суға құлайды. ⇥ белгісі — бір шегініс, 4 бос орын.');
+  while(done.length<N){const e=B.l.findIndex((_,i)=>!done.includes(i)),fine=i=>i===e||(q===2&&e===2&&i===3);code(done.length?done.map(i=>B.l[i]):null,done.length-1);task(`<b>${B.t}</b>, ${done.length+1}-тақтай. Келесі код жолын таңда.`);
+   const all=[...B.l.map((t,i)=>({t,i})).filter(o=>!done.includes(o.i)&&o.i!==e),...B.x.map(t=>({t,i:-1}))],o=shuf([{t:B.l[e],i:e},...shuf(all).slice(0,3)]);
+   const g=o[await ask(o.map(x=>tab(x.t)),'mono quiet long')],ok=fine(g.i),p=plank(done.length,ok?'#a8441f':'#4c4844');await tw(.4,k=>p.position.y=6+(.57-6)*k);
+   if(ok){done.push(g.i);note(done.length);say(B.h[g.i],'good');await step(X(done.length-1))}else{bad('Тақтай суға кетті. Кеңес: '+B.h[e]);await tw(.6,k=>{p.position.y=.57-k*1.6;p.rotation.z=k*1.1});L.remove(p)}}
+  code(B.l);await step(N*W/2+1.4);hero.rotation.y=0;good(`Көпір дайын: ${B.t} коды толық жиналды!`);await ask([q<2?'Келесі өзен':'Кодты іске қосып көру'])}
+ onTick=null;hero.userData.by=0;const k=Math.random()*3|0,p=PG[k],v=[[5,2,8,1,6],[6,3,8,2,5],[4,7,2,6,3]][k];wipe();flora.visible=true;let r=new Row(v);sortView(5);hero.rotation.y=.35;stat(`a = [${v.join(', ')}]`);task(p.t);say('Соңғы сынақ: бұл код балбалдарда шынымен орындалады.');
+ await PY({lines:p.l,gaps:p.g,reset:async()=>{wipe();r=new Row(v);stat(`a = [${v.join(', ')}]`)},run:async c=>{const q=sim(k,c,v);for(const o of q.o.slice(0,70)){r.clear();if(o.c){o.c.forEach(i=>r.mark(i,'cmp'));await wait(.13)}else if(o.x)await r.swap(...o.x,.32);else await r.set(...o.s);stat(`a = [${r.vals().join(', ')}]`)}r.clear();
+  const out=`[${q.d.join(', ')}]`;if(q.e){await wait(1.2);return{msg:'IndexError: list index out of range. Индекс массив шегінен шығып кетті, цикл шегін тексер.'}}
+  if(passes(k,c)){r.st.forEach((_,i)=>r.mark(i,'done'));return{ok:1,msg:`Нәтиже: ${out}. Программа басқа тест массивтерінен де өтті!`}}
+  await wait(1.4);const lost=[...q.d].sort().join()!==[...v].sort().join();return{msg:lost?`Нәтиже: ${out}. Кейбір сандар жоғалып, кейбірі қайталанды: меншіктеу жолын тексер.`:sorted(q.d)?`${out} осы массивте реттелді, бірақ басқа тест массивінде қате шықты. Шарттарды тексер.`:sorted([...q.d].reverse())?`Нәтиже: ${out}. Кему ретімен шықты, салыстыру белгісін тексер.`:`Нәтиже: ${out}. Массив әлі реттелмеген.`}}})}
+
+/* ---------- 9. Жауаптар залы: БЖБ дайындығы ---------- */
+const p1=[v=>{v=[...v];for(let j=0;j<v.length-1;j++)if(v[j]>v[j+1])[v[j],v[j+1]]=[v[j+1],v[j]];return v},v=>{v=[...v];const m=v.indexOf(Math.min(...v));[v[0],v[m]]=[v[m],v[0]];return v},(v,t=2)=>[...v.slice(0,t+1).sort((a,b)=>a-b),...v.slice(t+1)]];
+const gen=()=>{for(;;){const v=shuf([1,2,3,4,5,6,7,8,9]).slice(0,5),s=[v,...p1.map(f=>f(v)),[...v].sort((a,b)=>a-b)].map(String);if(new Set(s).size===5)return v}};
+const inv=v=>v.reduce((s,x,i)=>s+v.slice(i+1).filter(y=>y<x).length,0),f_=a=>`[${a.join(', ')}]`;
+function bjb(){const a=gen(),b=gen(),c=gen(),d=gen(),k=Math.random()*3|0;let e;do e=gen();while(inv(e)<3);const n=6+(Math.random()*4|0),t=inv(e),oth=(v,i)=>[p1[i](v),...[0,1,2].filter(j=>j!==i).map(j=>p1[j](v)),[...v].sort((x,y)=>x-y)].map(f_),N=n*(n-1)/2;
+ return[{v:a,q:'Көпіршікті сұрыптаудың <b>бірінші өтуінен кейін</b> массив қандай болады?',o:oth(a,0),w:'Көршілес жұптар солдан оңға қарай тексеріледі, ең үлкен элемент соңына жетеді.'},
+ {v:b,q:'Таңдау сұрыптауының <b>бірінші өтуінен кейін</b> массив қандай болады?',o:oth(b,1),w:'Минимум табылып, бірінші элементпен орын ауысады, қалғандары орнында қалады.'},
+ {v:c,q:'Кірістіру сұрыптауының <b>i = 1 және i = 2 қадамдарынан кейін</b> массив қандай болады?',o:oth(c,2),w:'Алғашқы үш элемент өзара реттеледі, қалған екеуі қозғалмайды.'},
+ {v:d,q:`Бір алгоритмнің алғашқы кезеңінен кейін массив ${f_(p1[k](d))} болды${k===2?' (i = 1 және i = 2 орындалды)':' (бір өту орындалды)'}. Бұл қай алгоритм?`,o:[AL[k],...AL.filter((_,i)=>i!==k)],w:['Ең үлкені соңына «қалқып» шықты.','Минимум бірінші элементпен бір-ақ рет орын ауыстырды.','Алғашқы үш элемент қана реттелді.'][k]},
+ {v:e,q:'Осы массивті көпіршікті сұрыптау неше <b>алмасу</b> жасап реттейді?',o:[t,t+1,t-1,t+3].map(String),w:`Алмасу саны теріс реттегі жұптар санына тең: ${t}.`},
+ {q:`${n} элементті таңдау әдісімен сұрыптағанда неше <b>салыстыру</b> жасалады?`,o:[N,n-1,n*n,N+n].map(String),w:`n(n − 1) / 2 = ${n} · ${n-1} / 2 = ${N}.`},
+ {q:'Журналдағы тізім реттелген, соңына бір жаңа оқушы қосылды. Қай сұрыптау тиімдірек?',o:['Кірістіру','Таңдау','Үшеуі де бірдей'],w:'Реттелгенге жақын массивте кірістіру шамамен n қадам жасайды.'},
+ {q:`Реттелген ${n} элементті ерте тоқтайтын көпіршікті сұрыптау неше салыстырумен тексереді?`,o:[n-1,N,n*n].map(String),w:`Бір өту жеткілікті: ${n-1} салыстыру, алмасу жоқ.`},
+ {q:'Кездейсоқ массивтің өлшемі 1000-нан 2000-ға өсті. Таңдау сұрыптауының салыстыру саны шамамен қалай өзгереді?',o:['4 есе артады','2 есе артады','Өзгермейді'],w:'Салыстыру саны n²-қа пропорционал: 2² = 4.'},
+ {q:'Жадқа жазу өте баяу құрылғыда алмасу саны ең аз алгоритм керек. Қайсысын таңдайсың?',o:['Таңдау','Көпіршікті','Кірістіру'],w:'Таңдау сұрыптауы ең көп дегенде n − 1 алмасу жасайды.'}]}
+async function lvHall(){const Q=bjb();let pt=0;const miss=[],LT='ABCD';stick={x:0,y:0};
+ for(const[i,q]of Q.entries()){wipe();flora.visible=false;const o=shuf(q.o),n=o.length,DX=k=>(k-(n-1)/2)*3.7,wc=['#8d3b4b','#37708a','#8a6a2c','#5b5590','#3f7a5c'][i%5];let go=null,ch=-1;
+  L.add(flat(19,17,M('#5a3a40'),0,.03,1),box(19,6,.6,wc,0,3,-6.6));for(const s of[-1,1])L.add(box(.6,6,15,wc,s*9.4,3,.6));for(let k=0;k<5;k++)L.add(flat(1.6,15,M('#6d474e'),k*3.6-7.2,.04,.6));L.add(flat(3,13,new T.MeshLambertMaterial({map:orn('#b5172f','#ffd166',2)}),0,.05,1));
+  const D=o.map((t,k)=>{const d=grp(box(2.3,3.1,.3,'#f4b428',0,1.55,0),box(1.9,2.8,.36,'#5c2e1a',0,1.4,.03),box(.1,2.7,.4,'#f4b428',0,1.4,.04)),a=lab(LT[k],.95,'#b5172f'),l=lab(t,.5);a.position.set(0,1.75,.7);l.position.set(0,3.6+(k%2)*.7,.6);d.add(a,l);d.position.set(DX(k),0,-6.2);d.userData={pick:k,a};L.add(d);for(const s of[-1,1])if(!k||s>0)d.add(cyl(.07,.05,.7,'#2a1420',s*1.85,2,.2,6),mesh(new T.IcosahedronGeometry(.2,0),M('#ffb02e',{emissive:'#ff8a1e',emissiveIntensity:1}),s*1.85,2.5,.2));return d});
+  hero.position.set(0,0,3);hero.rotation.y=Math.PI;camFn=()=>{const D=dist(n*3.7+.6,6.5),hx=hero.position.x*.12;cam.position.set(hx,5.6,D-6+hero.position.z*.15);cam.lookAt(hx,1.7,-4)};
+  stat(`Зал: ${i+1} / 10   Ұпай: ${pt}`);task(q.q+(q.v?`<br><b>a = ${f_(q.v)}</b>`:''));say(i?'':'Дұрыс жауабы бар есікке кір. Пернетақтадағы бағыттауыштармен жүр, экранды сүйре немесе есікті түрт. Әр залда бір ғана мүмкіндік.');
+  ctl(o.map((t,k)=>[`${LT[k]}. ${t}`,()=>go=k,'quiet '+(q.o[0].length>9?'long':'')]));picker=k=>go=k;
+  await run(dt=>{let x=(held.ArrowRight?1:0)-(held.ArrowLeft?1:0)+stick.x,z=(held.ArrowDown?1:0)-(held.ArrowUp?1:0)+stick.y;const p=hero.position;if(x||z)go=null;else if(go!==null){x=DX(go)-p.x;z=Math.abs(x)>.5?-Math.max(0,p.z+3):-6-p.z}const l=Math.hypot(x,z);hero.userData.walk=l>.1?1:0;if(l>.1){const s=Math.min(1,l)*dt*(go!==null?6.5:5)/l;p.x=T.MathUtils.clamp(p.x+x*s,-8.6,8.6);p.z=T.MathUtils.clamp(p.z+z*s,-5.5,3.6);hero.rotation.y=Math.atan2(x,z)}
+   if(p.z<-5.2){ch=D.findIndex((_,k)=>Math.abs(p.x-DX(k))<1.15);if(ch>=0)return 1}});
+  picker=null;hero.userData.walk=0;const ri=o.indexOf(q.o[0]);relab(D[ri].userData.a,{t:'✓',bg:'#0c86a8'});if(ch===ri){pt++;good('Дұрыс есік!');await tw(.5,k=>D[ri].children.slice(1,4).forEach(m=>m.position.y=1.4+k*2.6))}else{relab(D[ch].userData.a,{t:'✕'});badS();mood(2);say(`Бұл есік жабық. Дұрысы: ${LT[ri]}. ${q.o[0]}`,'bad');miss.push([q,o[ch]])}
+  stat(`Зал: ${i+1} / 10   Ұпай: ${pt}`);await ask([i<9?'Келесі зал':'Нәтижені көру'])}
+ stick=null;say();$('extra').innerHTML=miss.length?`<p style="margin-bottom:8px"><b>Қайталап қарайтын сұрақтар</b></p><ol>${miss.map(([q,g])=>`<li>${q.q}${q.v?' '+f_(q.v):''}<br>Сенің жауабың: ${g}. Дұрысы: <b>${q.o[0]}</b>. ${q.w}</li>`).join('')}</ol>`:'';
+ return{s:pt>=9?3:pt>=7?2:pt>=5?1:0,t:`<b>${pt} / 10 ұпай.</b> ${pt>=9?'БЖБ-ға толық дайынсың!':pt>=7?'Жақсы нәтиже. Төмендегі сұрақтарды қайтала.':'Алдымен 4–7-деңгейлерді қайта өтіп шық.'}`}}
+
+/* ---------- сабақтар ----------
+   i — түсіндірме, f — мысал қадамдары [ұяшықтар, сары, көк, қызыл, мәтін], c — [код, түсіндірме], r — есте сақта */
+const LS=[
+{i:['<b>Рекурсия</b> — функцияның өзін өзі шақыруы. Үлкен есеп дәл сондай, бірақ кішірек есепке келтіріледі.','Әр рекурсияда екі бөлік болады. <b>Базалық жағдай</b> — жауабы бірден белгілі, шақыру тоқтайтын жер. <b>Рекурсивті қадам</b> — функция өзін кішірек мәнмен шақыратын жер.','<b>Итерация</b> сол жұмысты цикл арқылы, бір функцияның ішінде қайталап орындайды.'],
+ h:'Мысал: fact(3) қалай есептеледі',f:[[['fact(3)'],[0],[],[],'fact(3) шақырылды. 3 саны 1-ге тең емес, сондықтан оған fact(2) керек.'],[['3 × ?','fact(2)'],[1],[],[],'fact(3) стекте күтіп тұр. fact(2) өз кезегінде fact(1) шақырады.'],[['3 × ?','2 × ?','fact(1)'],[2],[],[],'n == 1 — базалық жағдай. fact(1) бірден 1 қайтарады.'],[['3 × ?','2 × 1'],[],[1],[],'Жауап кері қайтты: fact(2) = 2 × 1 = 2.'],[['3 × 2'],[],[0],[],'fact(3) = 3 × 2 = 6. Стек босады.']],
+ c:[['if n == 1:','Базалық жағдай: тоқтау шарты'],['    return 1','Жауап белгілі, ары қарай шақыру жоқ'],['return n * fact(n - 1)','Рекурсивті қадам: n азайған сайын базалық жағдайға жақындаймыз']],
+ r:['Базалық жағдай болмаса, RecursionError шығады.','fact(n) үшін стекте n шақыру жиналады, ал циклге бір ғана кадр жетеді.','Шақырулар соңғысынан бастап аяқталады: ең соңғы шақырылған бірінші қайтады.']},
+{i:['Рекурсивті программаны жазу үшін үш сұраққа жауап бер: <b>қашан тоқтаймын</b>, <b>есепті қалай кішірейтемін</b>, <b>кіші жауаптан үлкенін қалай құраймын</b>.','<b>Ханой мұнарасында</b> n көрпені көшіру үшін үстіңгі n − 1 көрпені көмекші орынға апарамыз, ең үлкенін мақсатқа қоямыз, сосын n − 1 көрпені оның үстіне әкелеміз.'],
+ h:'Мысал: 2 көрпені A-дан C-ге көшіру',f:[[['A: 2, 1','B: бос','C: бос'],[0],[],[],'Бастапқы күй. 1 — кіші көрпе, 2 — үлкен көрпе.'],[['A: 2','B: 1','C: бос'],[1],[],[],'1-қадам: кіші көрпені көмекші B орнына апарамыз.'],[['A: бос','B: 1','C: 2'],[2],[],[],'2-қадам: үлкен көрпені C мақсатына қоямыз.'],[['A: бос','B: бос','C: 2, 1'],[],[2],[],'3-қадам: кіші көрпені үлкеннің үстіне әкелеміз. Барлығы 2² − 1 = 3 жүріс.']],
+ c:[['if n == 0: return','Базалық жағдай: көшіретін көрпе жоқ'],['hanoi(n - 1, a, c, b)','Үстіңгі n − 1 көрпе көмекші орынға'],['print(a, "→", c)','Ең үлкен көрпе мақсатқа'],['hanoi(n - 1, b, a, c)','n − 1 көрпе оның үстіне']],
+ r:['hanoi(n, a, b, c) жазбасында a — қайдан, b — көмекші, c — қайда. Кіші есепте бұл рөлдер ауысады.','n көрпеге ең аз жүріс саны: 2ⁿ − 1.','Әр шақыруда n міндетті түрде кішіреюі керек.']},
+{i:['Ағаш — рекурсияның ең көрнекі мысалы: әр бұтақтың өзі кішірек ағаш. Сондықтан tree() функциясы бір бұтақ салады да, оның ұшынан <b>өзін қайта шақырады</b>.','Циклдегі шақыру саны b болса, әр деңгейде бұтақ саны b есе көбейеді. <b>n</b> — деңгей саны, ол 0-ге жеткенде тоқтаймыз.'],
+ h:'Мысал: n = 3, әр бұтақтан 2 жаңа бұтақ',f:[[['1'],[0],[],[],'tree(3): дің салынды. Ол tree(2)-ні екі рет шақырады.'],[['1','2'],[1],[0],[],'tree(2): екі бұтақ. Әрқайсысы tree(1)-ді екі рет шақырады.'],[['1','2','4'],[2],[0,1],[],'tree(1): төрт кіші бұтақ. Келесі шақыру — tree(0).'],[['1 + 2 + 4 = 7'],[],[0],[],'tree(0) бірден қайтады. Барлығы 7 бұтақ салынды.']],
+ c:[['if n == 0:\n    return','Базалық жағдай'],['draw(len)','Бір бұтақ салу'],['for k in range(2):','Неше жаңа шақыру болатыны'],['    tree(n - 1, len * 0.7)','Кіші ағаш: деңгейі бір кем, бұтағы қысқа']],
+ r:['Бұтақ саны: 1 + b + b² + … (барлығы n қосылғыш).','n-ді 1-ге арттырсаң, жұмыс b еседей өседі. Сондықтан тереңдікті байқап таңда.']},
+{i:['<b>Көпіршікті сұрыптау</b> көрші екі элементті салыстырады. Сол жақтағысы үлкен болса, орындарын ауыстырады.','Бір өтуде ең үлкен элемент оң жақ шетке «қалқып» жетеді. Сондықтан келесі өту бір элементке қысқа болады.'],
+ h:'Мысал: [4, 1, 3, 2]',f:[[[4,1,3,2],[0,1],[],[],'1-өту. 4 > 1, ауыстырамыз.'],[[1,4,3,2],[1,2],[],[],'4 > 3, ауыстырамыз.'],[[1,3,4,2],[2,3],[],[],'4 > 2, ауыстырамыз.'],[[1,3,2,4],[],[3],[],'1-өту бітті: 4 өз орнында.'],[[1,3,2,4],[0,1],[3],[],'2-өту. 1 < 3, орнында қалады.'],[[1,3,2,4],[1,2],[3],[],'3 > 2, ауыстырамыз.'],[[1,2,3,4],[0,1],[2,3],[],'3-өту. 1 < 2, орнында қалады.'],[[1,2,3,4],[],[0,1,2,3],[],'Дайын: 6 салыстыру, 4 алмасу.']],
+ c:[['for i in range(n - 1):','Өтулер саны n − 1'],['    for j in range(n - 1 - i):','Соңындағы i элемент реттелген, оларды қарамаймыз'],['        if a[j] > a[j + 1]:','Көршілерді салыстыру'],['            a[j], a[j + 1] = a[j + 1], a[j]','Python-да екі элементті бір жолда ауыстыру']],
+ r:['Салыстыру саны: n(n − 1) / 2.','Өтуде алмасу болмаса, массив реттелген, тоқтауға болады.']},
+{i:['<b>Таңдау сұрыптауы</b> реттелмеген бөліктен ең кіші элементті іздейді де, оны сол бөліктің басына қояды.','Іздеу кезінде тек минимумның индексі m есте сақталады. Орын ауыстыру өтудің соңында бір-ақ рет болады.'],
+ h:'Мысал: [4, 1, 3, 2]',f:[[[4,1,3,2],[1],[],[0],'i = 0. Минимум деп 4-ті аламыз. 1 < 4, жаңа минимум — 1.'],[[4,1,3,2],[2,3],[],[1],'3 те, 2 де 1-ден кіші емес. Минимум — 1.'],[[1,4,3,2],[],[0],[],'1 мен 4 орын ауыстырды. 1 өз орнында.'],[[1,4,3,2],[1,2],[0],[3],'i = 1. Қалған 4, 3, 2 ішіндегі минимум — 2.'],[[1,2,3,4],[],[0,1],[],'2 мен 4 орын ауыстырды.'],[[1,2,3,4],[3],[0,1],[2],'i = 2. 3 пен 4: минимум 3, ол онсыз да орнында.'],[[1,2,3,4],[],[0,1,2,3],[],'Дайын: 6 салыстыру, 2 алмасу.']],
+ c:[['m = i','Бірінші реттелмеген элементті минимум деп аламыз'],['for j in range(i + 1, n):','Қалғандарын түгел қараймыз'],['    if a[j] < a[m]: m = j','Кішірегі табылса, оның индексін сақтаймыз'],['a[i], a[m] = a[m], a[i]','Өту соңында бір ғана алмасу']],
+ r:['Салыстыру саны әрқашан n(n − 1) / 2, массив реттелген болса да.','Алмасу саны ең көп дегенде n − 1.']},
+{i:['<b>Кірістіру сұрыптауы</b> карта ойынындағы қолға карта жинауға ұқсайды: жаңа картаны алып, реттелген карталардың арасына кіргіземіз.','Алынған элемент <b>key</b> деп аталады. Одан үлкен элементтер бір орыннан оңға жылжып, оған орын босатады.'],
+ h:'Мысал: [4, 1, 3, 2]',f:[[[4,1,3,2],[],[0],[1],'i = 1, key = 1. Сол жақта 4 тұр, ол key-ден үлкен.'],[[1,4,3,2],[],[0,1],[],'4 оңға жылжыды, 1 басына қойылды.'],[[1,4,3,2],[],[0,1],[2],'i = 2, key = 3. 4 > 3, жылжиды. 1 > 3 жалған, тоқтаймыз.'],[[1,3,4,2],[],[0,1,2],[],'3 саны 1 мен 4 арасына кірді.'],[[1,3,4,2],[],[0,1,2],[3],'i = 3, key = 2. 4 пен 3 жылжиды, 1 орнында қалады.'],[[1,2,3,4],[],[0,1,2,3],[],'Дайын: 6 салыстыру, 4 жылжыту.']],
+ c:[['key = a[i]','Элементті қолға аламыз'],['while j >= 0 and a[j] > key:','Массив басынан шықпай, үлкендерін іздейміз'],['    a[j + 1] = a[j]','Үлкен элемент оңға жылжиды'],['a[j + 1] = key','Босаған орынға key қойылады']],
+ r:['Реттелген массивте n − 1 салыстыру ғана жасайды.','Кему ретімен тұрған массив — ең нашар жағдай.']},
+{i:['Алгоритмнің <b>тиімділігін</b> секундпен емес, қадам санымен өлшейміз: неше салыстыру және массивке неше жазу жасалды.','<b>n²</b> деген белгі элемент саны 2 есе өссе, жұмыс шамамен 4 есе өсетінін білдіреді. <b>n</b> болса, жұмыс та 2 есе ғана өседі.'],
+ h:'Мысал: таңдау сұрыптауының салыстыру саны',f:[[['n = 4','6 салыстыру'],[1],[],[],'4 · 3 / 2 = 6'],[['n = 8','28 салыстыру'],[1],[],[],'8 · 7 / 2 = 28. Элемент 2 есе көбейді, жұмыс 4 еседен сәл артық өсті.'],[['n = 16','120 салыстыру'],[1],[],[],'16 · 15 / 2 = 120. Тағы да шамамен 4 есе.'],[['n = 1000','499 500 салыстыру'],[1],[],[],'1000 · 999 / 2 = 499 500. Үлкен деректе n² баяу.']],
+ c:[['Көпіршікті','Ерте тоқтау қосылса, реттелген массивте n. Алмасуы көп'],['Таңдау','Салыстыруы әрқашан бірдей. Алмасуы ең аз'],['Кірістіру','Реттелгенге жақын массивте ең жылдамы']],
+ r:['Болжау алдында сұра: массив қандай ретпен тұр?','Бір алмасу массивке екі рет жазады, бір жылжыту — бір рет.']},
+{i:['Кодты толықтырғанда әр бос орынның міндетін анықта: <b>цикл шегі</b>, <b>салыстыру шарты</b> немесе <b>меншіктеу</b>.','Python-да индекс 0-ден басталады, ал range(k) соңғы k санын қоспайды: range(4) → 0, 1, 2, 3.'],
+ h:'Мысал: n = 5 болғанда j неге тең болады',f:[[['j = 0','j = 1','j = 2','j = 3'],[3],[],[],'i = 0: range(n - 1 - i) = range(4). Соңғы жұп: a[3] мен a[4].'],[['j = 0','j = 1','j = 2'],[2],[],[],'i = 1: range(3). a[4] реттелген, оған тимейміз.'],[['j = 0','…','j = 4'],[],[],[2],'range(n) жазылса, j = 4 болады да, a[j + 1] = a[5] жоқ элементке жүгінеді: IndexError.']],
+ c:[['a[i], a[j] = a[j], a[i]','Екі элементті дұрыс ауыстыру'],['a[i] = a[j]','Бұл көшіру: a[i] ескі мәнін жоғалтады'],['a[-1]','Теріс индекс соңғы элементті береді, сондықтан j >= 0 шарты керек'],['m = j','Минимумның мәнін емес, индексін сақтаймыз']],
+ r:['Өсу ретімен сұрыптауда үлкен элемент оңға кетеді.','Нәтиже қате шықса, балбалдардың қозғалысына қара: қай қадамда бұзылғаны көрінеді.']},
+{i:['БЖБ-да көбіне алгоритмнің <b>бірінші қадамынан кейінгі массивті</b>, <b>қадам санын</b> және <b>қай алгоритм тиімді</b> екенін сұрайды.','Төмендегі мысалда бір массивке үш алгоритмнің бірінші кезеңі қолданылған. Айырмасына назар аудар.'],
+ h:'Мысал: [5, 2, 4, 1, 3]',f:[[[5,2,4,1,3],[],[],[],'Бастапқы массив.'],[[2,4,1,3,5],[],[4],[],'Көпіршікті, 1-өту: ең үлкені 5 соңына жетті, қалғандары бір қадам солға ысырылды.'],[[1,2,4,5,3],[],[0],[],'Таңдау, 1-өту: 1 мен 5 қана орын ауыстырды.'],[[2,4,5,1,3],[],[0,1,2],[],'Кірістіру, i = 1 және i = 2: алғашқы үшеуі реттелді, 1 мен 3 қозғалған жоқ.']],
+ c:[['n(n - 1) / 2','Таңдаудың салыстыру саны, көпіршіктінің ең көп салыстыру саны'],['n - 1','Реттелген массивті көпіршікті (ерте тоқтау) мен кірістіру осынша салыстырумен тексереді'],['теріс жұптар','Көпіршіктінің алмасу саны: үлкені кішісінің алдында тұрған жұптарды сана']],
+ r:['Соңғы элемент ең үлкені болса — көпіршікті болуы мүмкін. Екі ғана элемент ауысса — таңдау.','Сынақ басталғанда сабақ жабылады. Қайталау үшін картадан аш.']}];
+let li=0,lf=0;
+const exDraw=()=>{const f=LS[li].f,[a,y,d,k,t]=f[lf];$('cells').innerHTML=a.map((x,i)=>`<span class="${k.includes(i)?'k':y.includes(i)?'y':d.includes(i)?'d':''}">${x}</span>`).join('');$('ext').textContent=t;$('exn').textContent=`${lf+1} / ${f.length}`;$('exp').disabled=!lf;$('exx').disabled=lf===f.length-1};
+const lesson=i=>{li=i;lf=0;const l=LS[i];$('lsel').value=i;$('lb').innerHTML=`<h2 id="lt">${{7:'Сұрыптауды Python-да жазу',8:'БЖБ 2-ге қалай дайындаламын'}[i]||LV[i].s.split(',')[0]}</h2>${l.i.map(x=>`<p>${x}</p>`).join('')}<h3>${l.h}</h3><div class="ex"><div class="cells" id="cells"></div><p id="ext" aria-live="polite"></p><div class="nav"><button class="b alt" id="exp">Артқа</button><span id="exn"></span><button class="b alt" id="exx">Алға</button></div></div><h3>${i===6?'Алгоритмдердің ерекшелігі':i===8?'Керекті формулалар':'Код не істейді'}</h3><div class="cx">${l.c.map(([a,b])=>`<div><code>${hl(a)}</code><span>${b}</span></div>`).join('')}</div><h3>Есте сақта</h3><ul>${l.r.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ $('exp').onclick=()=>{lf--;exDraw()};$('exx').onclick=()=>{lf++;note(lf);exDraw()};exDraw();$('lb').scrollTop=0;$('lgo').textContent=lvl===i?'Түсіндім, ойынға оралу':'Осы деңгейді ойнау';if(!$('dlg').open)$('dlg').showModal()};
+$('lsel').onchange=e=>lesson(+e.target.value);$('lx').onclick=()=>$('dlg').close();
+$('lgo').onclick=()=>{$('dlg').close();if(lvl!==li){at=li;prog.seen={...prog.seen,[LV[li].k]:1};save();play(li)}};
+$('les').onclick=()=>lesson(lvl??nextL());
+
+/* ---------- деңгейлер, карта ---------- */
+const LV=[
+{k:0,n:'Мұнара лифті',s:'Рекурсия мен итерация, 10.2.1.1',f:lvLift,d:'gold',e:'Рекурсия базалық жағдайға дейін түсіп, жауаппен кері көтеріледі. Цикл бір орында айналады.'},
+{k:1,n:'Көрпе мұнарасы',s:'Рекурсивті ойлау, 10.2.1.2',f:lvHanoi,d:'am',e:'Үлкен есепті дәл сондай кішірек есепке келтірсең, үш бұйрық жеткілікті.'},
+{k:8,n:'Бәйтерек',s:'Рекурсивті программа, 10.2.1.2',f:lvTree,d:'am',e:'Бірнеше жол рекурсивті код тұтас ағашты салып шығады.'},
+{k:2,n:'Ұшқыш кілем',s:'Көпіршікті сұрыптау, 10.2.2.1',f:lvCarpet,d:'noon',e:'Көпіршікті: көршілерді салыстырып, үлкенін соңына дейін алып барады.'},
+{k:3,n:'Жамбы ату',s:'Таңдау сұрыптауы, 10.2.2.1',f:lvArcher,d:'gold',e:'Таңдау: минимумды табады да, бір-ақ алмасумен орнына қояды.'},
+{k:4,n:'Бүркіт пен бағана',s:'Кірістіру сұрыптауы, 10.2.2.1',f:lvEagle,d:'noon',e:'Кірістіру: үлкендерді оңға жылжытып, key-ді өз орнына түсіреді.'},
+{k:5,n:'Алгоритмдер бәйгесі',s:'Тиімділікті салыстыру, 10.2.2.1',f:lvRace,d:'am',e:'Ең жақсы алгоритм біреу емес: бәрі деректің қандай ретпен берілгеніне байланысты.'},
+{k:6,n:'Python көпірі',s:'Кодта іске асыру, 10.2.2.2',f:lvBridge,d:'am',e:'Үш алгоритмнің кодын да жол-жолымен өзің жинадың.'},
+{k:7,n:'БЖБ 2: жауаптар залы',s:'БЖБ 2 дайындығы, 10 ұпай, 10.2.2.1',f:lvHall,d:'night'}];
+const PT=[[-9,2.4],[-5.6,-1.6],[-2.4,2.2],[1,-1.8],[4.2,2.2],[7.6,-1.4],[10.6,2.6],[13.8,-1.2],[17.2,2.6]].map(([x,z])=>new T.Vector3(x-4.1,0,z));
+{const cur3=new T.CatmullRomCurve3(PT);for(const p of cur3.getPoints(64)){const c=cyl(.3,.34,.06,'#f7e3b0',p.x+rnd(-.12,.12),.02,p.z+rnd(-.12,.12),7);c.castShadow=false;MAP.add(c)}
+ const G=(...a)=>grp(...a),st=[()=>{const g=G(box(.2,3,.2,'#7d2d12',-.8,1.5,0),box(.2,3,.2,'#7d2d12',.8,1.5,0),box(2,.25,1.2,'#b5172f',0,3,0),box(1.3,.12,1,'#f4b428',0,1.2,0),cyl(.02,.02,1.7,'#2a1420',0,2.1,0,4));return g},
+  ()=>{const g=G();[4,3,2,1].forEach((k,i)=>{const q=quilt(k);q.scale.setScalar(.72);q.position.y=i*.35;g.add(q)});return g},
+  ()=>G(cyl(.14,.22,1.5,'#8a4b22',0,.75,0,7),...[[0,2.3,0,.75],[-.7,1.8,.1,.55],[.7,1.8,0,.55]].map(([x,y,z,q])=>mesh(new T.IcosahedronGeometry(q,1),'#4f9a3a',x,y,z)),mesh(new T.SphereGeometry(.18,8,6),'#f4b428',.3,2.4,.7)),
+  ()=>{const c=mesh(new T.BoxGeometry(2.3,.1,1.5),new T.MeshLambertMaterial({map:redO}),0,1.5,0),b=balbal(2);b.userData.L.visible=false;b.scale.setScalar(.6);b.position.set(0,1.55,0);return G(c,b)},
+  ()=>G(cyl(.07,.1,2.9,'#7d2d12',-.7,1.45,0,6),box(1.3,.1,.1,'#7d2d12',-.1,2.85,0),cyl(.02,.02,.7,'#2a1420',.4,2.5,0,4),mesh(new T.SphereGeometry(.45,10,8).scale(1.15,.75,.6),'#e9edf2',.4,1.95,0)),
+  ()=>G(...[.9,1.5,2.1].map((h,i)=>box(.62,h,.62,QC[i],(i-1)*.75,h/2,0))),
+  ()=>{const h=horse('#b5172f','#6b3a1e');h.scale.setScalar(.9);return h},
+  ()=>G(flat(3,1.6,'#1f8fb8',0,.03,0),...[-1,-.5,0,.5,1].map(x=>box(.44,.1,1,'#a8441f',x,.55-Math.abs(x)*.2,0))),
+  ()=>{const g=yurt(1.35);g.add(cyl(.04,.04,1.3,'#7d2d12',0,2.6,0,6),box(.8,.5,.04,'#0c86a8',.4,3,0));return g}];
+ PT.forEach((p,i)=>{const g=grp(cyl(1.75,1.9,.16,'#d79a3c',0,.08,0,18)),m=st[i]();m.position.y=.16;const l=lab(i+1,.95,'#b5172f');l.position.set(0,i===8?4.6:3.7,0);g.add(m,l);g.position.set(p.x,0,p.z-1.5);g.userData.pick=i;MAP.add(g)});
+ for(const[x,z,s]of[[-12,-7,1.5],[-3.5,-8,1.3],[6.5,-8.5,1.7],[14.5,-7.5,1.4]]){const y=yurt(s);y.position.set(x,hill(x,z)-.05,z);y.rotation.y=rnd(-.4,.4);MAP.add(y)}
+ for(let i=0;i<9;i++){const s=grp(mesh(new T.IcosahedronGeometry(.42,1),'#fffaf0',0,.55,0),mesh(new T.IcosahedronGeometry(.2,1),'#4c3a30',.42,.68,0),...[[-.2,.15],[.2,.15],[-.2,-.15],[.2,-.15]].map(([x,z])=>cyl(.04,.04,.3,'#4c3a30',x,.15,z,5)));s.position.set(rnd(-10,12),0,rnd(5.2,7));s.rotation.y=rnd(0,6);MAP.add(s)}}
+$('lsel').innerHTML=LV.map((l,i)=>`<option value="${i}">${i+1}. ${l.n}</option>`).join('');
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+let at=0;
+const nextL=()=>{const i=LV.findIndex(l=>!(prog[l.k]>0));return i<0?8:i};
+function map(){theme(OM);document.body.className='';$('dock').className='';lvl=null;$('les').hidden=false;$('les').textContent='Сабақтар';clearL();L.visible=false;MAP.visible=true;time('am');hero.position.set(PT[at].x,0,PT[at].z+.55);hero.rotation.y=0;mood(0);hero.userData.walk=0;frame(0,.6,-.4,32.5,9,.5);$('home').hidden=true;$('title').textContent='Алгоритм даласы';code();vars();stat();say();$('acts').replaceChildren();
+ const sum=LV.reduce((s,l)=>s+(prog[l.k]||0),0),nx=nextL();task(sum?`Жиналған жұлдыз: <b>${sum} / 27</b>. Келесі аялдама: ${LV[nx].n}.`:'Рекурсия мен сұрыптауды өз қолыңмен орындап үйрен. Аялдаманы картадан немесе тізімнен таңда. Әр деңгейдің алдында қысқа сабақ бар.');
+ $('extra').innerHTML=`<button class="b alt" id="sj" style="width:100%;margin-bottom:12px">${sayis.has()?'Сайысқа оралу':'Онлайн сайысқа кіру'}</button><div class="lv">`+LV.map((l,i)=>`<button id="lv${i+1}" class="${i===nx?'next':''}"><i>${i+1}</i><span>${l.n}<small>${l.s}</small></span><span class="st" aria-label="${prog[l.k]||0} жұлдыз">${stars(prog[l.k]||0)}</span></button>`).join('')+'</div>';
+ const go=async i=>{picker=null;$('extra').querySelectorAll('button').forEach(b=>b.disabled=true);ping(440);const a=hero.position.clone(),b=PT[i].clone();b.z+=.55;const d=a.distanceTo(b);if(d>.1){hero.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);hero.userData.walk=1;await tw(Math.min(1.3,.3+d*.1),k=>{hero.position.x=a.x+(b.x-a.x)*k;hero.position.z=a.z+(b.z-a.z)*k});hero.userData.walk=0}hero.rotation.y=0;if(document.body.classList.contains('say'))return;at=i;play(i)};
+ LV.forEach((_,i)=>$('lv'+(i+1)).onclick=()=>go(i));picker=go;$('sj').onclick=()=>sayis.open('');$('dock').scrollTop=0}
+async function play(i){theme(OL[i]);document.body.className=i===8?'hall':'';$('dock').className=i===2?'xf':[0,3,4,5].includes(i)?'rt':'';lvl=i;err=0;$('les').textContent='Сабақ';$('les').hidden=i===8;if(!prog.seen?.[LV[i].k]){prog.seen={...prog.seen,[LV[i].k]:1};save();lesson(i)}clearL();L.visible=true;MAP.visible=false;$('extra').innerHTML='';$('acts').replaceChildren();code();vars();stat();say();mood(0);hero.rotation.y=.35;time(LV[i].d);$('home').hidden=false;$('title').textContent=LV[i].n;$('dock').scrollTop=0;
+ const r=await LV[i].f(),s=r?r.s:err<=1?3:err<=5?2:1;prog[LV[i].k]=Math.max(prog[LV[i].k]||0,s);save();if(!r){$('extra').innerHTML='';say()}code();vars();stat();$('acts').replaceChildren();if(s){winS();mood(3);party()}
+ task(`<span class="big" aria-label="${s} жұлдыз">${stars(s)}</span><br>${r?r.t:`<b>Деңгей аяқталды!</b> Қате саны: ${err}. ${LV[i].e}`}`);$('dock').scrollTop=0;
+ const k=await ask(i<8?['Келесі деңгей','Қайта өту','Картаға']:['Қайта өту','Картаға'],i<8?['','alt','quiet']:['alt','quiet']);const w=i<8?k:k+1;if(w===0){at=i+1;play(i+1)}else if(w===1)play(i);else map()}
+/* сайыстың 3D көрінісі */
+{let D=[],hallI=-1,go=null;const DX=(k,n)=>(k-(n-1)/2)*3.7;
+const G={lobby(){hallI=-1;sayis.mark(null);theme(OM);clearL();L.visible=false;MAP.visible=true;time('gold');hero.position.set(PT[4].x,0,PT[4].z+.55);hero.rotation.y=0;mood(1);frame(1,.8,-.4,20,8,.42);picker=null},
+ hall(i,q,onPick,still){if(hallI!==i){hallI=i;sayis.mark(i);theme(OL[i%9]);clearL();L.visible=true;MAP.visible=false;flora.visible=false;time('night');lvl=8;const n=q.o.length,wc=['#8d3b4b','#37708a','#8a6a2c','#5b5590','#3f7a5c'][i%5];
+   L.add(flat(19,17,M('#5a3a40'),0,.03,1),box(19,6,.6,wc,0,3,-6.6));for(const s of[-1,1])L.add(box(.6,6,15,wc,s*9.4,3,.6));for(let k=0;k<5;k++)L.add(flat(1.6,15,M('#6d474e'),k*3.6-7.2,.04,.6));L.add(flat(3,13,new T.MeshLambertMaterial({map:orn('#b5172f','#ffd166',2)}),0,.05,1));
+   const lg=q.o.some(o=>o.length>14||/^\d( \d)+$/.test(o));D=q.o.map((t,k)=>{const d=grp(box(2.3,3.1,.3,'#f4b428',0,1.55,0),box(1.9,2.8,.36,'#5c2e1a',0,1.4,.03),box(.1,2.7,.4,'#f4b428',0,1.4,.04)),a=lab('ABCD'[k],.95,'#b5172f');a.position.set(0,1.75,.7);d.add(a);if(!lg){const l=lab(t,t.length<4?.85:.5);l.position.set(0,3.6+(k%2)*.7,.6);d.add(l)}d.position.set(DX(k,n),0,-6.2);d.userData={pick:k,a};L.add(d);return d});
+   hero.position.set(0,0,3);hero.rotation.y=Math.PI;mood(0);go=null;camFn=()=>{const Z=dist(n*3.7+.6,6.5),hx=hero.position.x*.12;cam.position.set(hx,5.6,Z-6+hero.position.z*.15);cam.lookAt(hx,1.7,-4)};
+   onTick=dt=>{if(go===null)return;const p=hero.position,x=DX(go,n)-p.x,z=Math.abs(x)>.5?-Math.max(0,p.z+3):-4.6-p.z,l=Math.hypot(x,z);hero.userData.walk=l>.1?1:0;if(l>.1){const s=Math.min(1,l)*dt*7/l;p.x+=x*s;p.z+=z*s;hero.rotation.y=Math.atan2(x,z)}}}
+  picker=onPick?k=>onPick(k):null;hero.userData.walk=0},
+ pick(k){go=k;picker=null},
+ reveal(a,m){if(!D[a])return;picker=null;relab(D[a].userData.a,{t:'✓',bg:'#0c86a8'});tw(.5,k=>D[a]?.children.slice(1,3).forEach(o=>o.position.y=1.4+k*2.6));if(m===a){mood(1);party()}else{if(m!=null&&D[m])relab(D[m].userData.a,{t:'✕'});mood(2)}},
+ final(rk){G.lobby();if(rk<=3){L.visible=true;party()}mood(rk<=3?3:1)},off(){lvl=null}};
+sayis.eng=G}
+$('home').onclick=()=>{if(document.body.classList.contains('say')){sayis.leave();history.replaceState(null,'',location.pathname)}$('home').textContent='Картаға';map()};
+
+try{window.claude?.hot?.snapshot?.(()=>({lvl}))}catch{}
+map();if(urlKod||location.hash==='#sayis')sayis.open(urlKod);cur.c.copy(view.c);requestAnimationFrame(loop);
+const st0=window.claude?.hot?.data?.lvl;if(Number.isInteger(st0)&&LV[st0]){at=st0;play(st0)}
+}
+}
+</script>
+</body>
+</html>
