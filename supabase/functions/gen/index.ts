@@ -1,7 +1,5 @@
-// Тақырып бойынша тапсырма құрастыру. Claude API кілті ANTHROPIC_API_KEY құпиясында тұрады, бетке шықпайды.
+// Тақырып бойынша тапсырма құрастыру. Gemini API кілті GEMINI_API_KEY құпиясында тұрады, бетке шықпайды.
 // Тек мұғалім кірген соң істейді: белгіні база өзі тексереді (s_t_tests).
-import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
-
 type P = { topic: string; grade: string; goal: string; text: string; lang: string; level: string; n: number; kinds: string[] };
 const AIK: Record<string, string> = {one:'one: бір дұрыс жауабы бар тест. o: 4 нұсқа, a: [дұрысының нөмірі].',multi:'multi: бірнеше дұрыс жауабы бар тест. o: 4–5 нұсқа, a: дұрыс нұсқалардың нөмірлері, кемінде екеу, бірақ бәрі емес.',order:'order: ретке келтіру. o: 3–6 қадам, дұрыс ретімен, нөмірсіз. Реті біреу ғана болатындай қадамдар ал.',match:'match: сәйкестендіру. o: 3–5 ұғым, r: сол ретпен әрқайсысының жұбы. Әр ұғымға тек бір жұп сәйкес келсін, қайталанған мәтін болмасын.',group:'group: заттарды топқа бөлу. r: 2–4 топтың қысқа атауы (14 таңбаға дейін), o: 4–8 зат, a: әр заттың топ нөмірі, саны o санымен тең. Әр топқа кемінде бір зат, әр зат тек бір топқа жатсын.',text:'text: жауабын жазу. s: дұрыс деп саналатын 1–4 жазылу түрі. Жауап бір сөз не бір сан болсын.'};
 const aiPrompt = (p: P): string => {const L=({kk:'қазақ',ru:'орыс',en:'ағылшын'} as Record<string, string>)[p.lang]||'қазақ',V=({easy:'жеңіл: білу және түсіну',mid:'орта: қолдану',hard:'қиын: талдау, салыстыру, қате табу'} as Record<string, string>)[p.level]||'аралас: алдымен білу мен түсіну, соңына қарай қолдану мен талдау',ks=p.kinds.filter(k=>AIK[k]);
@@ -26,41 +24,46 @@ ${ks.map(k=>'- '+AIK[k]).join('\n')}
 Жауапты тек JSON түрінде бер, басқа мәтін жазба. Керек емес өрісті бос қалдыр:
 {"title":"тест атауы","questions":[{"k":"one","q":"сұрақ","c":"","o":["",""],"r":[],"a":[0],"s":[],"w":"түсіндірме"}]}`};
 
-const str = { type: "string" }, strs = { type: "array", items: str };
-const schema = {
-  type: "object", additionalProperties: false, required: ["title", "questions"],
-  properties: {
-    title: str,
-    questions: { type: "array", items: {
-      type: "object", additionalProperties: false, required: ["k", "q", "c", "o", "r", "a", "s", "w"],
-      properties: { k: { type: "string", enum: Object.keys(AIK) }, q: str, c: str, o: strs, r: strs, a: { type: "array", items: { type: "integer" } }, s: strs, w: str },
-    } },
-  },
-};
 const H = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Content-Type": "application/json" };
 const out = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: H });
 const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
+const API = "https://generativelanguage.googleapis.com/v1beta/models/";
+// Алдымен негізгі модель, ол бос болмаса не шегі бітсе, жеңілі
+const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+
 async function make(p: P): Promise<unknown> {
+  const signal = AbortSignal.timeout(130000), key = Deno.env.get("GEMINI_API_KEY")!.trim();
+  let last = "fail";
   try {
-    const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY"), authToken: null, maxRetries: 1 });
-    const m = await client.beta.messages.stream({
-      model: "claude-opus-5-6",
-      max_tokens: 32000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "medium", format: { type: "json_schema", schema } },
-      messages: [{ role: "user", content: aiPrompt(p) }],
-    }).finalMessage();
-    if (m.stop_reason !== "end_turn") return { error: m.stop_reason === "refusal" ? "refusal" : "cut" };
-    return JSON.parse(m.content.map((b) => b.type === "text" ? b.text : "").join(""));
+    for (const m of MODELS) {
+      const r = await fetch(API + m + ":generateContent", {
+        method: "POST", signal, headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: aiPrompt(p) }] }], generationConfig: { responseMimeType: "application/json" } }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const t = JSON.stringify(j.error ?? "");
+        console.error(m, r.status, j.error?.status);
+        if (r.status === 401 || r.status === 403 || /API_KEY|API key/i.test(t)) return { error: "key" };
+        if (/location is not supported/i.test(t)) return { error: "region" };
+        last = r.status === 429 ? "quota" : r.status >= 500 ? "busy" : "fail";
+        continue;
+      }
+      const c = j.candidates?.[0], why = c?.finishReason;
+      if (j.promptFeedback?.blockReason || ["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"].includes(why)) return { error: "refusal" };
+      if (why === "MAX_TOKENS") return { error: "cut" };
+      const text = (c?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("");
+      try {
+        const v = JSON.parse(text);
+        return Array.isArray(v) ? { title: "", questions: v } : v;
+      } catch { last = "fail"; }
+    }
   } catch (e) {
-    console.error(e instanceof Error ? e.message : "error");
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { error: "key" };
-    if (e instanceof Anthropic.RateLimitError) return { error: "busy" };
-    if (e instanceof Anthropic.BadRequestError && /credit|billing/i.test(e.message)) return { error: "credit" };
-    return { error: "fail" };
+    console.error(e instanceof Error ? e.name : "error");
+    return { error: signal.aborted ? "slow" : "fail" };
   }
+  return { error: last };
 }
 
 Deno.serve(async (req: Request) => {
@@ -74,7 +77,7 @@ Deno.serve(async (req: Request) => {
   });
   await g.body?.cancel();
   if (!g.ok) return out({ error: "auth" }, 401);
-  const has = !!Deno.env.get("ANTHROPIC_API_KEY");
+  const has = !!Deno.env.get("GEMINI_API_KEY");
   if (b.ping) return out({ key: has });
   if (!has) return out({ error: "nokey" });
   const p: P = {
