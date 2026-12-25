@@ -229,6 +229,38 @@ const by=Object.fromEntries([...T,...NEW].map(t=>[t.id,t]));T.length=0;
 for(const s in PLAN)PLAN[s].forEach((l,k)=>l.split(' ').forEach(x=>{const[id,c,w]=x.split(':'),d=k==3?new Date(2027,0,11):k==4?new Date(2027,2,29):new Date(2026,8,1);d.setDate(d.getDate()+7*(w||0));T.push({...by[id],k,c:c||'',open:+d})}));
 for(const t of T)if('mo st ex im yi'.includes(t.id)){const g=t.g;t.g=()=>{const q=g();if(q.a%1)q.tol=Math.max(.0051,Math.abs(q.a)*.003);return q}}
 }
+// Дайындық жоспары: басталуы, аяқталуы, алгебра, химия, белгі (d демалыс, t бақылау, e емтихан)
+const CAL=`25.12 27.12|qe iq|va ba mo st|
+28.12 29.12|sy|io ix|
+30.12 30.12|ie|hy|
+31.12 02.01|||d
+03.01 04.01|cb nb|qa ra|
+05.01 06.01|sq ap|ex eq|
+07.01 07.01|||d
+08.01 09.01|gp ig pw|ox eb|
+10.01 10.01|sq ap gp ig pw|ox eb|t
+11.01 17.01|rd tr|me im gm|
+18.01 24.01|tr|ha|
+25.01 31.01|tf|su|
+01.02 07.02|ad|yi|
+08.02 14.02|ad|ni|
+15.02 21.02|ad|ni yi|
+22.02 28.02|rf|ph|
+01.03 07.03|rf|si|
+08.03 14.03|rf ad|bo|
+15.03 21.03|rd tr tf ad rf|ha su ni ph|
+22.03 28.03|sq ap gp ig pw|ox eb ex|
+29.03 04.04|ps|or|
+05.04 11.04|ps ti|is|
+12.04 18.04|ti|fo|
+19.04 25.04|ti ps|al|
+26.04 02.05|pb|fu|
+03.05 09.05|pb gy|oc|
+10.05 16.05|gy pb ti|bi|
+17.05 23.05|qe iq sy ie cb nb|or is al|e
+24.05 30.05|sq ap gp pw tr ad rf pb|oc bi|e`.split('\n').map(l=>{const[d,a,c,f]=l.split('|'),[x,y]=d.split(' ').map(s=>{const[D,m]=s.split('.').map(Number);return new Date(m>8?2026:2027,m-1,D)}),w=s=>s?s.split(' '):[];return{x:+x,y:+new Date(y.getFullYear(),y.getMonth(),y.getDate()+1),d,a:w(a),c:w(c),f}});
+for(const t of T)if(t.k>2){const p=CAL.find(p=>p[t.s].includes(t.id));if(p)t.open=p.x}
+const planAt=(n=Date.now())=>CAL.find(p=>n>=p.x&&n<p.y);
 const TM=Object.fromEntries(T.map(t=>[t.id,t]));
 const make=id=>({t:id,...TM[id].g()});
 const parse=s=>{s=String(s).replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.');const m=s.match(/^([+-]?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);return m?m[1]/(m[2]||1):NaN};
@@ -239,7 +271,7 @@ const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replace(
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem('k10-'+k))??d}catch{return d}},s(k,v){try{localStorage.setItem('k10-'+k,JSON.stringify(v))}catch{}}};
 const dk=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let gate='';let days=ls.g('days',{}),off=ls.g('off',[]),S=ls.g('sess',null),tab='today',role=ls.g('role',null),code=ls.g('code',''),seen=null,sync='',oral=0,oshow=false,openT=null;
-const isOff=id=>off.includes('-'+id)||!off.includes('+'+id)&&Date.now()<TM[id].open,curQ=s=>Math.max(1,...T.filter(t=>t.s===s&&!isOff(t.id)).map(t=>t.k)),dm=x=>{const d=new Date(x);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};let tsub='a';
+const isOff=id=>off.includes('-'+id)||!off.includes('+'+id)&&Date.now()<TM[id].open,curQ=s=>Math.max(1,...T.filter(t=>t.s===s&&!isOff(t.id)).map(t=>t.k)),dm=x=>{const d=new Date(x);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};let tsub='a',calOpen=false;
 const all=()=>Object.values(days).flat().sort((a,b)=>a.at-b.at);
 const merge=(a=[],b=[])=>[...new Map([...a,...b].map(e=>[e.id,e])).values()];
 const URL_='https://dqqbmfawdwblxemobqjo.supabase.co/rest/v1/rpc/esep_sync',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcWJtZmF3ZHdibHhlbW9icWpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMDcwMTMsImV4cCI6MjExMzU4MzAxM30.p8EuP2S573Y6B-kSy_hok4ze_D-j_KcVfpgf1xPstTs';
@@ -260,10 +292,19 @@ function errors(){const ev=all(),m=new Map();for(const e of ev){if(!TM[e.t])cont
 const due=e=>{const d=new Date(e.last);d.setHours(0,0,0,0);d.setDate(d.getDate()+2);return Date.now()>=d};
 const stat=id=>{const v=all().filter(e=>e.t===id).slice(-20);return[v.filter(e=>e.ok).length,v.length]};
 const again=e=>({...e.item,t:e.t,ref:e.id});
-function choose(s,n,ex){const q=curQ(s),er=ex?[]:errors().filter(e=>TM[e.t].s===s&&due(e)).slice(0,2).map(again);let ts=T.filter(t=>t.s===s&&!isOff(t.id));if(!ts.length)ts=T.filter(t=>t.s===s&&t.k<2);
- const rk=a=>SH(a).map(t=>{const[o,k]=stat(t.id);return[t.id,(o+1)/(k+2)+k*.01]}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]),cur=rk(ts.filter(t=>t.k===q)),rest=rk(ts.filter(t=>t.k!==q)),out=[...er],seen_=new Set();
- const add=id=>{let q,i=0;do q=make(id);while(seen_.has(q.q+(q.L||''))&&i++<20);seen_.add(q.q+(q.L||''));out.push(q)};const m=ex||!rest.length?n:Math.min(n,out.length+Math.ceil((n-out.length)*.6));
- for(let i=0;out.length<m;i++)add(cur.length?cur[i%cur.length]:rest[i%rest.length]);for(let i=0;out.length<n;i++)add(rest[i%rest.length]);return out}
+function choose(s,n,ex){const q=curQ(s),pl=planAt(),er=ex?[]:errors().filter(e=>TM[e.t].s===s&&due(e)).slice(0,2).map(again);let ts=T.filter(t=>t.s===s&&!isOff(t.id));if(!ts.length)ts=T.filter(t=>t.s===s&&t.k<2);
+ const rk=a=>SH(a).map(t=>{const[o,k]=stat(t.id);return[t.id,(o+1)/(k+2)+k*.01]}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);let foc;
+ if(ex){foc=ts.filter(t=>t.k===q);if(foc.length<4)foc=ts.filter(t=>t.k>=q-1);if(pl?.f==='e')foc=ts}else foc=ts.filter(t=>pl?.[s].includes(t.id));if(!foc.length)foc=ts.filter(t=>t.k===q);if(!foc.length)foc=ts;
+ const cur=rk(foc),rest=rk(ts.filter(t=>!foc.includes(t))),out=[...er],had=new Set();
+ const add=id=>{let q,i=0;do q=make(id);while(had.has(q.q+(q.L||''))&&i++<20);had.add(q.q+(q.L||''));out.push(q)};const m=ex||!rest.length?n:Math.min(n,out.length+Math.ceil((n-out.length)*.6));
+ for(let i=0;out.length<m;i++)add(cur[i%cur.length]);for(let i=0;out.length<n;i++)add(rest[i%rest.length]);return out}
+const examDays=()=>{const d=new Date();return Math.round((new Date(2027,4,31)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
+const names=(p,s)=>p[s].map(i=>TM[i].n).join(', ');
+function vPlan(){const p=planAt(),wd=p&&p.y-p.x>5e8?new Date().getDay():3,n=examDays(),er=errors().length;let b;
+ if(!p)b='<p>Жоспардан тыс күн. Күндік 10 есеп әлсіз тақырыптардан жиналады.</p>';
+ else if(p.f==='d')b='<p><b>Демалыс.</b> Бүгін есеп шығару міндет емес.</p>';
+ else{const day=p.f==='t'||wd===6?'<b>Бақылау күні.</b> 10 есептің орнына төмендегі бақылауды тапсырыңыз.':wd===0?`<b>Жеңіл күн.</b> ${er?'Тек қате дәптеріндегі есептерді түзетіңіз.':'Қате жоқ болса, демалыңыз.'}`:'';b=`${day?`<p>${day}</p>`:''}<p>Алгебра: <b>${esc(names(p,'a'))}</b></p><p>Химия: <b>${esc(names(p,'c'))}</b></p>`}
+ const now=Date.now();return`<h2>Бүгінгі жоспар</h2>${b}${n>0?`<p class="dim">Алгебра емтиханына ${n} күн қалды (31 мамыр).</p>`:''}<details class="t" id="cal" ${calOpen?'open':''}><summary>Толық дайындық кестесі<span>31 мамырға дейін</span></summary>${CAL.filter(p=>p.y>now).map(p=>`<div class="er"><b>${esc(p.d.split(' ')[0]===p.d.split(' ')[1]?p.d.split(' ')[0]:p.d.replace(' ',' – '))}</b>${p.f==='d'?'<p>Демалыс</p>':`<p>${p.f==='t'?'Бақылау. ':p.f==='e'?'Емтиханға қайталау. ':''}Алгебра: ${esc(names(p,'a'))}</p><p>Химия: ${esc(names(p,'c'))}</p>`}</div>`).join('')}<p class="dim">Қысқы демалыста: күнде 10 есеп. 11 қаңтардан бастап дүйсенбі – жұма: 10 есеп, сенбі: бақылау, жексенбі: қателерді түзету.</p></details>`}
 function start(mode,qs,mins){S={mode,qs,i:0,res:[],u:'',end:mins?Date.now()+mins*6e4:0};initQ();render();scrollTo(0,0)}
 function initQ(){const q=S.qs[S.i];S.judged=null;S.note='';S.help=false;S.u=q&&q.y==='b'?q.a.map(()=>1):''}
 const ansText=q=>q.y==='b'?eqText(q.L,q.Z,q.a):q.y==='c'?q.a:q.at||N(q.a);
@@ -287,12 +328,12 @@ function vSession(){const q=S.qs[S.i],ex=S.mode==='exam';
  <div class="pips" role="img" aria-label="${S.i+1}-есеп, барлығы ${S.qs.length}">${S.qs.map((_,i)=>`<i class="${S.res[i]?ex?'d':S.res[i].ok?'y':'n':''} ${i===S.i?'c':''}"></i>`).join('')}</div>
  <div class="q">${esc(q.q)}</div>${b}${S.note?`<div class="fb n" role="status">${esc(S.note)}</div>`:''}
  ${J?fbk(q,{ok:S.judged})+`<button class="go" id="nx" data-act="next">${S.i+1<S.qs.length?'Келесі есеп':'Қорытынды'}</button>`:ex?'':S.help?`<div class="rule">${esc(TM[q.t].r)}</div>`:'<p><button data-act="help">Ережені көру</button></p>'}`}
-function vToday(){const er=errors(),d=er.filter(due).length;return`<h2>Бақылауға дайындық</h2><p>${curQ('a')}-тоқсан тақырыптары, 10 есеп, 20 минут. Жауаптар соңында ашылады.</p><div class="row"><button data-act="exam" data-s="a">Алгебра</button><button data-act="exam" data-s="c">Химия</button></div>
+function vToday(){const er=errors(),d=er.filter(due).length;return vPlan()+`<h2>Бақылауға дайындық</h2><p>Соңғы өтілген тақырыптардан 10 есеп, 20 минут. Жауаптар соңында ашылады.</p><div class="row"><button data-act="exam" data-s="a">Алгебра</button><button data-act="exam" data-s="c">Химия</button></div>
  <h2>Қате дәптері</h2><p>${er.length?`${er.length} есеп түзетуді күтіп тұр${d?`, ${d} есептің қайталау күні келді`:''}.`:'Қазір түзетілмеген қате жоқ.'}</p>${er.length?'<button data-act="err">Қателерді қайта шығару</button>':''}
  <h2>Әлсіз тақырыптар</h2>${bars(3)}`}
 function bars(n){const r=T.map(t=>[t,...stat(t.id)]).filter(x=>x[2]>=2).sort((a,b)=>a[1]/a[2]-b[1]/b[2]).slice(0,n);return r.length?r.map(([t,o,k])=>{const p=Math.round(o/k*100);return`<div class="br"><span>${esc(t.n)}</span><b>${p}%</b><div><i class="${p<70?'w':''}" style="width:${p}%"></i></div></div>`}).join(''):'<p class="dim">Алғашқы есептерден кейін осында көрінеді.</p>'}
 function vTopics(){const nm=['7–8-сынып негізі','1-тоқсан','2-тоқсан','3-тоқсан','4-тоқсан'],row=t=>{const[o,k]=stat(t.id),of=isOff(t.id),fut=Date.now()<t.open;return`<details class="t" data-t="${t.id}" ${openT===t.id?'open':''}><summary>${esc(t.n)}<span>${of?fut?dm(t.open)+' ашылады':'өшірулі':k?`${o}/${k}`:'жаңа'}</span></summary><div class="rule">${esc(t.r)}</div>${t.c?`<p class="dim">Оқу мақсаты: ${esc(t.c)}</p>`:''}<div class="row">${role==='par'?'':`<button class="go" data-act="topic" data-t="${t.id}">5 есеп шығару</button>`}<label class="sw"><input type="checkbox" id="sw-${t.id}" data-sw="${t.id}" ${of?'':'checked'}>Күндік есепке қосу</label></div></details>`};
- return`<h2>Тақырыптар</h2><div class="row"><button data-act="sub" data-s="a" class="${tsub==='a'?'go':''}" aria-pressed="${tsub==='a'}">Алгебра</button><button data-act="sub" data-s="c" class="${tsub==='c'?'go':''}" aria-pressed="${tsub==='c'}">Химия</button></div>`+[2,1,3,4,0].sort((a,b)=>(b===curQ(tsub))-(a===curQ(tsub))).map(k=>`<h3 style="margin:26px 0 10px">${nm[k]}</h3><div class="list">${T.filter(t=>t.s===tsub&&t.k===k).map(row).join('')}</div>`).join('')+'<p class="dim">Тақырыптар 2026–2027 оқу жылының 9-сынып жоспарына сай. Жаңа тақырып мектептегі шамамен өтілетін күні өзі ашылады.</p>'}
+ return`<h2>Тақырыптар</h2><div class="row"><button data-act="sub" data-s="a" class="${tsub==='a'?'go':''}" aria-pressed="${tsub==='a'}">Алгебра</button><button data-act="sub" data-s="c" class="${tsub==='c'?'go':''}" aria-pressed="${tsub==='c'}">Химия</button></div>`+[2,1,3,4,0].sort((a,b)=>(b===curQ(tsub))-(a===curQ(tsub))).map(k=>`<h3 style="margin:26px 0 10px">${nm[k]}</h3><div class="list">${T.filter(t=>t.s===tsub&&t.k===k).map(row).join('')}</div>`).join('')+'<p class="dim">Тақырыптар 2026–2027 оқу жылының 9-сынып жоспарына сай. Жаңа тақырып дайындық кестесі бойынша өзі ашылады.</p>'}
 function vErrors(){const er=errors().reverse();return`<h2>Қате дәптері</h2>${er.length?`<p>Дұрыс шығарылған есеп дәптерден өшеді.</p>${role==='par'?'':'<button class="go" data-act="err">Қайта шығару</button>'}${er.map(e=>`<div class="er"><span class="dim">${esc(TM[e.t].n)}</span><p><b>${esc(e.item.y==='b'?[e.item.L,e.item.Z].map(s=>s.map(F).join(' + ')).join(' → '):e.item.q)}</b></p><span class="dim">${due(e)?'Қайталау күні келді':'Екі күннен кейін қайталанады'}</span></div>`).join('')}`:'<p>Қате жоқ. Қате жауап берілген есептер осында жиналады.</p>'}`}
 const OR=[['Дискриминант теріс болса, квадрат теңдеудің неше нақты түбірі бар?','Нақты түбірі жоқ.'],['x² < 9 теңсіздігінің шешімі қандай? Неге?','(−3; 3). Парабола түбірлердің арасында теріс.'],['Орналастыру мен терудің айырмашылығы неде?','Орналастыруда таңдау реті маңызды, теруде маңызды емес.'],['Арифметикалық пен геометриялық прогрессияны қалай ажыратасың?','Біріншісінде бірдей сан қосылады, екіншісінде бірдей санға көбейтіледі.'],['Моль деген не?','Зат мөлшерінің бірлігі, онда 6,02·10²³ бөлшек бар.'],['Реакция теңдеуін не үшін теңестіреміз?','Атомдар жоғалмайды да, пайда болмайды да: масса сақталу заңы.'],['Электролит деген не? Мысал айт.','Ерітіндісі не балқымасы ток өткізетін зат: ас тұзы, қышқыл, сілті.'],['Сульфат ионын қалай анықтаймыз?','Барий хлоридін қосамыз, ақ тұнба түседі.'],['Тотығу мен тотықсызданудың айырмашылығы неде?','Тотығу: электрон беру. Тотықсыздану: электрон алу.'],['Катализатор тепе-теңдікті ығыстыра ма?','Жоқ, тура және кері реакцияны бірдей тездетеді.']];
 function vParent(){const ev=(days[dk()]||[]).filter(e=>TM[e.t]),c=s=>{const v=ev.filter(e=>TM[e.t].s===s);return`${v.filter(e=>e.ok).length}/${v.length}`},w=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const v=days[dk(d)]||[];return[['жс','дс','сс','ср','бс','жм','сб'][d.getDay()],v.filter(e=>e.ok).length,v.length]}),mx=Math.max(10,...w.map(x=>x[2])),bad=ev.filter(e=>!e.ok&&e.item);
@@ -300,16 +341,17 @@ function vParent(){const ev=(days[dk()]||[]).filter(e=>TM[e.t]),c=s=>{const v=ev
  <h2>Ауызша сұраңыз</h2><p><b>${esc(OR[oral][0])}</b></p>${oshow?`<div class="rule">${esc(OR[oral][1])}</div>`:''}<div class="row"><button data-act="osh">${oshow?'Жауабын жасыру':'Жауабын көру'}</button><button data-act="onx">Басқа сұрақ</button></div>
  <h2>Соңғы 7 күн</h2><div class="wk">${w.map(([n,o,k])=>`<div><div role="img" aria-label="${n}: ${k} есеп, ${o} дұрыс"><i class="n" style="height:${(k-o)/mx*100}%"></i><i class="y" style="height:${o/mx*100}%"></i></div>${n}<br>${k}</div>`).join('')}</div><p class="dim">Көк: дұрыс. Қызыл: қате.</p>
  ${bad.length?`<h2>Бүгінгі қателер</h2>${bad.map(e=>`<div class="er"><b>${esc(e.item.q)}</b><p class="dim">Жауабы: ${esc(e.u)}</p><p>${esc(e.item.e)}</p></div>`).join('')}`:''}
- <h2>Тақырып деңгейі</h2>${bars(99)}<p class="dim" id="sy" role="status">${esc(sync)}</p>`}
+ ${vPlan()}<h2>Тақырып деңгейі</h2>${bars(99)}<p class="dim" id="sy" role="status">${esc(sync)}</p>`}
 function vGate(){return`<h2>Кодты енгізіңіз</h2><p>Баланың немесе ата-ананың коды. Ол сізге берілген сілтеменің соңында тұр.</p><form id="gf"><div class="ans"><input id="gc" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Код"></div><button class="go">Кіру</button></form>${gate?`<div class="fb n" role="status">${esc(gate)}</div>`:''}`}
-function render(){if(!code){$('#hero').hidden=true;$('#nav').hidden=true;app.innerHTML=vGate();return}if(role==='par'&&tab==='today')tab='parent';if(role==='kid'&&tab==='parent')tab='today';$('[data-tab=today]').hidden=role==='par';$('[data-tab=parent]').hidden=role!=='par';const s=!!S;$('#hero').hidden=s||tab!=='today';$('#nav').hidden=s;const n=(days[dk()]||[]).length;$('#fc').textContent=n+'/10';$('#liq').style.transform=`translateY(${240-Math.min(10,n)*18}px)`;$('#hb').textContent=n>=10?'Тағы 10 есеп':'Бастау';$('#ht').textContent=n>=10?'Бүгінгі мақсат орындалды.':'5 алгебра, 5 химия. Шамамен 25 минут.';
+function render(){if(!code){$('#hero').hidden=true;$('#nav').hidden=true;app.innerHTML=vGate();return}if(role==='par'&&tab==='today')tab='parent';if(role==='kid'&&tab==='parent')tab='today';$('[data-tab=today]').hidden=role==='par';$('[data-tab=parent]').hidden=role!=='par';const s=!!S;$('#hero').hidden=s||tab!=='today';$('#nav').hidden=s;const n=(days[dk()]||[]).length;$('#fc').textContent=n+'/10';$('#liq').style.transform=`translateY(${240-Math.min(10,n)*18}px)`;$('#hb').textContent=n>=10?'Тағы 10 есеп':'Бастау';$('#ht').textContent=n>=10?'Бүгінгі мақсат орындалды.':(planAt()?.f==='e'?'7 алгебра, 3 химия.':'5 алгебра, 5 химия.')+' Шамамен 25 минут.';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  app.innerHTML=s?vSession():({today:vToday,topics:vTopics,errors:vErrors,parent:vParent})[tab]();ls.s('sess',S);tick()}
 function tick(){if(!S?.end)return;const l=Math.max(0,S.end-Date.now()),e=$('#tm');if(!l){while(S.res.length<S.qs.length){const q=S.qs[S.res.length];S.res.push({ok:false,u:'жауап жоқ'});log(q,false,'жауап жоқ')}S.i=S.qs.length;S.end=0;return render()}if(e)e.textContent=`${Math.floor(l/6e4)}:${String(Math.floor(l/1e3)%60).padStart(2,'0')}`}
 setInterval(tick,1000);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}const d=b.dataset;
- ({day(){start('day',[...choose('a',5),...choose('c',5)])},exam(){start('exam',choose(d.s,10,true),20)},topic(){openT=d.t;start('topic',[...Array(5)].map(()=>make(d.t)))},err(){const er=errors();start('err',[...er.filter(due),...er.filter(x=>!due(x))].slice(0,10).map(again))},
+ ({day(){const x=planAt()?.f==='e'?7:5;start('day',[...choose('a',x),...choose('c',10-x)])},exam(){start('exam',choose(d.s,10,true),20)},topic(){openT=d.t;start('topic',[...Array(5)].map(()=>make(d.t)))},err(){const er=errors();start('err',[...er.filter(due),...er.filter(x=>!due(x))].slice(0,10).map(again))},
  opt(){submit(S.qs[S.i].o[d.i])},ins(){const i=$('#ans');i.value=d.c==='−'?i.value.startsWith('−')?i.value.slice(1):'−'+i.value:i.value+d.c;S.u=i.value;i.focus()},co(){S.u[d.i]=Math.min(20,Math.max(1,S.u[d.i]+ +d.d));S.note='';render();$(`[data-act=co][data-i="${d.i}"][data-d="${d.d}"]`)?.focus()},chk(){submit()},next,help(){if($('#ans'))S.u=$('#ans').value;S.help=true;render()},quit(){S=null;render()},close(){S=null;render();scrollTo(0,0)},sub(){tsub=d.s;openT=null;render()},osh(){oshow=!oshow;render()},onx(){oral=(oral+1)%OR.length;oshow=false;render()}})[d.act]?.()});
+document.addEventListener('toggle',e=>{if(e.target.id==='cal')calOpen=e.target.open},true);
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gf'){const v=$('#gc').value.trim();if(v)setCode(v)}else submit()});
 document.addEventListener('input',e=>{if(e.target.id==='ans'){S.u=e.target.value;ls.s('sess',S)}});
 document.addEventListener('change',e=>{const t=e.target.dataset.sw;if(!t)return;off=off.filter(x=>/^[+-]/.test(x)&&x.slice(1)!==t);if(e.target.checked!==(Date.now()>=TM[t].open))off.push((e.target.checked?'+':'-')+t);ls.s('off',off);offDirty=true;ls.s('offDirty',true);openT=t;render();sync_()});
