@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Күндік 10 есеп</title>
+<meta name="claude:search" content="Kazakh-language daily practice app for grade 9 algebra and chemistry. A student solves ten generated problems a day, reads short rules with examples, balances equations with live atom counts, repeats mistakes and takes timed tests; a parent sees the results on their own phone with a separate code. Blue squared-paper look with a flask that fills up. Also: math and chemistry trainer, quiz, күнделікті жаттығу.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10152b);--ink:light-dark(#141a33,#eef0fb);--dim:light-dark(#555d7d,#a9b1d3);--line:light-dark(#cfd7f2,#303a66);--soft:light-dark(#edf1ff,#1b2347);--blue:#2342b8;--link:light-dark(#2342b8,#a9baff);--red:#ff6a55;--bad:light-dark(#b8271a,#ff9c8d);--badbg:light-dark(#ffe9e5,#43201f);--okbg:light-dark(#dfe7ff,#26357a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+main,.in{max-width:820px;margin:auto;padding:0 18px}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(32px,8vw,48px);font-weight:800}h2{font-size:25px;font-weight:800;margin:30px 0 12px}h3{font-size:18px}
+p{margin:8px 0}.dim{color:var(--dim);font-size:15px}
+button,input{font:inherit;color:inherit}button{min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:9px 16px;cursor:pointer;font-weight:600}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background-color:var(--blue);background-image:linear-gradient(#ffffff1c 1px,transparent 1px),linear-gradient(90deg,#ffffff1c 1px,transparent 1px);background-size:24px 24px;color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;align-items:center;padding-block:26px}
+.hero p{margin:12px 0 18px}.hero svg{width:100%;max-height:310px;display:block}
+.hero button{background:#fff;color:#1a328f;border:0;min-height:52px}
+#liq{transition:transform .8s}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{max-width:820px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{border:0;border-radius:0;min-height:60px;padding:4px;font-size:14px;color:var(--dim);border-top:4px solid transparent}
+nav button[aria-current=page]{color:var(--link);border-top-color:var(--red)}
+</style>
+<header id="hero"><div class="in hero"><div><h1>Күндік 10 есеп</h1><p id="ht">5 алгебра, 5 химия. Шамамен 25 минут.</p><button id="hb" data-act="day">Бастау</button></div>
+<svg viewBox="0 0 220 260" role="img" aria-label="Бүгін шығарылған есеп санымен толатын колба"><defs><clipPath id="fl"><path d="M88 34V104L30 218Q22 240 46 240H174Q198 240 190 218L132 104V34Z"/></clipPath></defs>
+<path d="M4 40Q110 420 216 40" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+<g clip-path="url(#fl)"><rect width="220" height="260" fill="#fff" fill-opacity=".16"/><g id="liq" style="transform:translateY(240px)"><rect y="0" width="220" height="260" fill="#ff6a55"/><rect y="0" width="220" height="7" fill="#ffab9d"/><circle cx="82" cy="50" r="7" fill="#ffab9d"/><circle cx="126" cy="82" r="10" fill="#ffab9d"/><circle cx="104" cy="118" r="5" fill="#ffab9d"/></g><path d="M132 104L190 218V240H168L120 104V34H132Z" fill="#0b1c66" fill-opacity=".22"/></g>
+<path d="M88 34V104L30 218Q22 240 46 240H174Q198 240 190 218L132 104V34" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M78 32H142" stroke="#fff" stroke-width="10" stroke-linecap="round"/><text id="fc" x="110" y="212" text-anchor="middle" font-size="34" font-weight="800" fill="#fff" font-family="Golos Text,sans-serif">0/10</text></svg></div></header>
+<style>
+.list{display:grid;gap:0;border-top:1.5px solid var(--line)}.t{border-bottom:1.5px solid var(--line);padding:13px 0}
+.t summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-weight:600;min-height:32px;align-items:center;list-style:none}.t summary::-webkit-details-marker{display:none}
+.t summary span{color:var(--dim);font-size:15px;font-weight:500}.rule{background:var(--soft);border-radius:10px;padding:12px 15px;margin:12px 0;white-space:pre-line}
+label.sw{display:flex;gap:10px;align-items:center;min-height:44px}label.sw input{width:22px;height:22px;accent-color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0}
+.pips{display:flex;gap:5px}.pips i{flex:1;height:10px;border-radius:3px;background:var(--line)}.pips .y{background:#4d6df0}.pips .n{background:var(--red)}.pips .d{background:var(--dim)}.pips .c{outline:2px solid var(--ink)}
+.q{font-size:clamp(21px,5.4vw,27px);line-height:1.4;font-weight:600;margin:24px 0 20px;white-space:pre-line}
+.op{display:grid;gap:10px}.op button{text-align:left;font-size:18px;font-weight:500;min-height:54px}.op .y,.op .y:disabled{background:var(--okbg);border-color:#4d6df0;opacity:1}.op .n,.op .n:disabled{background:var(--badbg);border-color:var(--red);opacity:1}
+.ans{display:flex;gap:8px;margin-bottom:12px}.ans input{flex:1;width:100%;font-size:24px;padding:10px 14px;border:2px solid var(--blue);border-radius:10px;background:var(--bg)}.ans button{width:52px;font-size:22px;padding:0}
+.eq{display:grid;gap:10px;margin-bottom:14px}.eq div{display:grid;grid-template-columns:48px 34px 48px minmax(0,1fr);gap:6px;align-items:center;font-size:22px;font-weight:600}.eq b{text-align:center}.eq button{padding:0;font-size:22px}.eq p{margin:0;color:var(--dim);font-size:15px}
+.at{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.at span{padding:5px 11px;border-radius:8px;background:var(--badbg)}.at .y{background:var(--okbg)}
+.fb{border-radius:12px;padding:14px 16px;margin:16px 0;background:var(--okbg);white-space:pre-line}.fb.n{background:var(--badbg)}.fb b{display:block;font-size:19px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 8px}.big b{display:block;font-size:36px;line-height:1.1;font-weight:800}.big span{color:var(--dim);font-size:15px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}.wk div div{height:110px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--soft);border-radius:6px;overflow:hidden;margin-bottom:5px}.wk i{display:block}.wk .y{background:#4d6df0}.wk .n{background:var(--red)}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:3px 10px;margin:12px 0}.br b{text-align:right}.br div{grid-column:1/-1;height:9px;border-radius:3px;background:var(--soft)}.br i{display:block;height:100%;border-radius:3px;background:#4d6df0}.br .w{background:var(--red)}
+.er{border-bottom:1.5px solid var(--line);padding:14px 0;white-space:pre-line}.er p{margin:4px 0}
+</style>
+<main id="app"></main>
+<nav id="nav" aria-label="Бөлімдер"><div><button data-tab="today">Бүгін</button><button data-tab="topics">Тақырыптар</button><button data-tab="errors">Қателер</button><button data-tab="parent" style="order:-1">Нәтиже</button></div></nav>
+
+<script id="gen">
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],
+SH=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(0,--i);[a[i],a[j]]=[a[j],a[i]]}return a},
+rd=x=>Math.round(x*100)/100,N=x=>String(rd(x)).replace('-','−').replace('.',','),
+F=s=>s.replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+[...d].map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('')),
+par=x=>x<0?`(${N(x)})`:N(x),sg=x=>(x<0?' − ':' + ')+N(Math.abs(x)),
+poly=(a,b,c)=>(a==1?'':a==-1?'−':N(a))+'x²'+(b?(b<0?' − ':' + ')+(Math.abs(b)==1?'':N(Math.abs(b)))+'x':'')+(c?sg(c):''),
+num=(q,a,e)=>({y:'n',q,a:rd(a),e}),
+mc=(q,a,w,e)=>({y:'c',q,a,o:SH([a,...SH([...new Set(w)].filter(x=>x!==a)).slice(0,3)]),e});
+const two=()=>{let a,b;do{a=R(-8,8);b=R(-8,8)}while(a==b||!a||!b);return a<b?[a,b]:[b,a]};
+const fact=n=>n<2?1:n*fact(n-1);
+const M={H2O:18,CO2:44,NaOH:40,CaCO3:100,H2SO4:98,O2:32,N2:28,CH4:16,NH3:17,CaO:56,MgO:40,Fe2O3:160,H2:2,SO2:64,HNO3:63,Al2O3:102};
+const EQ=['H2+O2=H2O|2,1,2','N2+H2=NH3|1,3,2','Al+O2=Al2O3|4,3,2','Fe+Cl2=FeCl3|2,3,2','P+O2=P2O5|4,5,2','Na+H2O=NaOH+H2|2,2,2,1','Al+HCl=AlCl3+H2|2,6,2,3','Fe2O3+CO=Fe+CO2|1,3,2,3','CaCO3+HCl=CaCl2+H2O+CO2|1,2,1,1,1','NaOH+H2SO4=Na2SO4+H2O|2,1,1,2','CH4+O2=CO2+H2O|1,2,1,2','C2H6+O2=CO2+H2O|2,7,4,6','C3H8+O2=CO2+H2O|1,5,3,4','KClO3=KCl+O2|2,2,3','Fe(OH)3=Fe2O3+H2O|2,1,3','Al(OH)3+HCl=AlCl3+H2O|1,3,1,3','Zn+O2=ZnO|2,1,2','SO2+O2=SO3|2,1,2','NH3+O2=NO+H2O|4,5,4,6','FeS2+O2=Fe2O3+SO2|4,11,2,8','Mg+HCl=MgCl2+H2|1,2,1,1','CuO+H2SO4=CuSO4+H2O|1,1,1,1'];
+const atoms=f=>{const o={};f=f.replace(/\(([^)]+)\)(\d+)/g,(m,g,k)=>g.replace(/([A-Z][a-z]?)(\d*)/g,(m,e,n)=>e+(n||1)*k));f.replace(/([A-Z][a-z]?)(\d*)/g,(m,e,n)=>{o[e]=(o[e]||0)+ +(n||1)});return o};
+const side=(fs,ks)=>{const o={};fs.forEach((f,i)=>{const a=atoms(f);for(const e in a)o[e]=(o[e]||0)+a[e]*ks[i]});return o};
+const eqText=(L,Z,k)=>[L,Z].map((s,j)=>s.map((f,i)=>{const c=k[j?L.length+i:i];return(c>1?c:'')+F(f)}).join(' + ')).join(' → ');
+const ST=[['2Mg + O₂ → 2MgO','Mg',24,2,'MgO',40,2],['CaCO₃ → CaO + CO₂','CaCO₃',100,1,'CaO',56,1],['4Al + 3O₂ → 2Al₂O₃','Al',27,4,'Al₂O₃',102,2],['Fe₂O₃ + 3CO → 2Fe + 3CO₂','Fe₂O₃',160,1,'Fe',56,2],['CH₄ + 2O₂ → CO₂ + 2H₂O','CH₄',16,1,'CO₂',44,1],['CaCO₃ → CaO + CO₂','CaCO₃',100,1,'CO₂',0,1],['Zn + 2HCl → ZnCl₂ + H₂','Zn',65,1,'H₂',0,1],['2H₂O → 2H₂ + O₂','H₂O',18,2,'O₂',0,1],['CH₄ + 2O₂ → CO₂ + 2H₂O','CH₄',16,1,'CO₂',0,1]];
+const T=[
+{id:'qe',s:'a',n:'Квадрат теңдеу',r:'ax² + bx + c = 0, D = b² − 4ac\nx = (−b ± √D) / 2a\nВиет (a = 1): x₁ + x₂ = −b, x₁·x₂ = c\nМысал: x² − 5x + 6 = 0. Қосындысы 5, көбейтіндісі 6, түбірлері 2 және 3.',
+ g(){if(R(0,2)){const[u,v]=two(),b=-(u+v),c=u*v;return num(`${poly(1,b,c)} = 0\nТеңдеудің үлкен түбірін табыңыз.`,v,`Виет: түбірлердің қосындысы ${N(-b)}, көбейтіндісі ${N(c)}.\nТүбірлері ${N(u)} және ${N(v)}. Үлкені ${N(v)}.`)}
+ const a=R(2,4),b=P([-7,-5,-3,3,5,7]),c=P([-3,-2,-1,1,2]);return num(`${poly(a,b,c)} = 0\nДискриминантты табыңыз.`,b*b-4*a*c,`D = b² − 4ac = ${b*b} − 4·${a}·${par(c)} = ${N(b*b-4*a*c)}`)}},
+{id:'iq',s:'a',n:'Квадрат теңсіздік',r:'1. Теңдеудің түбірлерін табыңыз.\n2. a > 0 болса, парабола тармағы жоғары қарайды.\n3. «> 0»: түбірлердің сыртында. «< 0»: түбірлердің арасында.\n4. ≤, ≥ белгісінде түбірлер шешімге кіреді.',
+ g(){const[u,v]=two(),p=poly(1,-(u+v),u*v),A=N(u),B=N(v);if(R(0,2)){const s=P(['<','>','≤','≥']),w=[`(${A}; ${B})`,`[${A}; ${B}]`,`(−∞; ${A}) ∪ (${B}; +∞)`,`(−∞; ${A}] ∪ [${B}; +∞)`],i={'<':0,'≤':1,'>':2,'≥':3}[s];return mc(`${p} ${s} 0\nТеңсіздіктің шешімін таңдаңыз.`,w[i],w,`Түбірлері ${A} және ${B}, парабола жоғары қарайды.\n${i<2?'Теріс мәндер түбірлердің арасында':'Оң мәндер түбірлердің сыртында'}, ${i%2?'түбірлер кіреді':'түбірлер кірмейді'}.\nЖауабы: ${w[i]}`)}
+ return num(`${p} ≤ 0\nТеңсіздіктің неше бүтін шешімі бар?`,v-u+1,`Шешімі [${A}; ${B}].\nБүтін сандар: ${N(v)} − ${par(u)} + 1 = ${v-u+1}`)}},
+{id:'sy',s:'a',n:'Теңдеулер жүйесі',r:'Бір теңдеуден бір айнымалыны өрнектеп, екіншісіне қойыңыз.\nx + y = s, xy = p болса, x пен y сандары t² − st + p = 0 теңдеуінің түбірлері.\nx² − y² = (x − y)(x + y)',
+ g(){const y=R(1,7),x=y+R(1,6),k=R(0,3);if(k==0)return num(`x + y = ${x+y}\nxy = ${x*y}\nx > y. x-ті табыңыз.`,x,`t² − ${x+y}t + ${x*y} = 0. Түбірлері ${x} және ${y}.\nx > y, сондықтан x = ${x}.`);
+ if(k==1)return num(`x − y = ${x-y}\nxy = ${x*y}\nx > 0, y > 0. x-ті табыңыз.`,x,`x = y + ${x-y}. Сонда y² + ${x-y}y − ${x*y} = 0.\ny = ${y}, x = ${x}.`);
+ if(k==2)return num(`x² − y² = ${x*x-y*y}\nx − y = ${x-y}\nx-ті табыңыз.`,x,`x + y = ${x*x-y*y} : ${x-y} = ${x+y}\n2x = ${x+y} + ${x-y} = ${2*x}, x = ${x}.`);
+ return num(`x + y = ${x+y}\nx² + y² = ${x*x+y*y}\nxy көбейтіндісін табыңыз.`,x*y,`(x + y)² = x² + 2xy + y²\n2xy = ${(x+y)**2} − ${x*x+y*y} = ${2*x*y}, xy = ${x*y}.`)}},
+{id:'cb',s:'a',n:'Комбинаторика',r:'Алмастыру (бәрі, реті маңызды): Pₙ = n!\nОрналастыру (k таңдау, реті маңызды): A = n! / (n − k)!\nТеру (k таңдау, реті маңызды емес): C = n! / (k!·(n − k)!)',
+ g(){const k=R(0,3),n=R(5,9);if(k==0){const m=R(3,6);return num(`${m} түрлі кітапты сөреге неше тәсілмен қатар қоюға болады?`,fact(m),`Барлығы орналасады, реті маңызды: ${m}! = ${fact(m)}`)}
+ if(k==1)return num(`${n} оқушыдан 2 кезекшіні неше тәсілмен таңдауға болады?`,n*(n-1)/2,`Реті маңызды емес: ${n}·${n-1} / 2 = ${n*(n-1)/2}`);
+ if(k==2)return num(`${n} оқушыдан сынып старостасы мен оның орынбасарын неше тәсілмен сайлауға болады?`,n*(n-1),`Реті маңызды: ${n}·${n-1} = ${n*(n-1)}`);
+ return num(`${n} оқушыдан 3 адамдық команданы неше тәсілмен құруға болады?`,n*(n-1)*(n-2)/6,`Реті маңызды емес: ${n}·${n-1}·${n-2} / 6 = ${n*(n-1)*(n-2)/6}`)}},
+{id:'ap',s:'a',n:'Арифметикалық прогрессия',r:'aₙ = a₁ + (n − 1)d\nSₙ = (a₁ + aₙ)·n / 2\nd = a₂ − a₁\nМысал: 3, 7, 11, … d = 4, a₁₀ = 3 + 9·4 = 39.',
+ g(){const a=R(-9,12),d=P([-5,-4,-3,-2,2,3,4,5,6]),n=R(6,20),z=a+(n-1)*d,k=R(0,2);if(k==0)return num(`Арифметикалық прогрессия: ${N(a)}; ${N(a+d)}; ${N(a+2*d)}; …\n${n}-мүшесін табыңыз.`,z,`d = ${N(d)}\na = ${N(a)} + ${n-1}·${par(d)} = ${N(z)}`);
+ if(k==1)return num(`a₁ = ${N(a)}, d = ${N(d)}.\nАлғашқы ${n} мүшенің қосындысын табыңыз.`,(a+z)*n/2,`${n}-мүшесі: ${N(a)} + ${n-1}·${par(d)} = ${N(z)}\nS = (${N(a)} + ${par(z)})·${n} / 2 = ${N((a+z)*n/2)}`);
+ return num(`Арифметикалық прогрессияның 1-мүшесі ${N(a)}, ${n}-мүшесі ${N(z)}.\nАйырмасы d неге тең?`,d,`d = (${N(z)} − ${par(a)}) / ${n-1} = ${N(d)}`)}},
+{id:'gp',s:'a',n:'Геометриялық прогрессия',r:'bₙ = b₁·qⁿ⁻¹\nSₙ = b₁(qⁿ − 1) / (q − 1)\nШексіз кемімелі (|q| < 1): S = b₁ / (1 − q)\nМысал: 2, 6, 18, … q = 3, b₅ = 2·81 = 162.',
+ g(){const b=R(1,6),q=P([2,3,-2]),n=R(4,6),k=R(0,2);if(k==0)return num(`Геометриялық прогрессия: ${N(b)}; ${N(b*q)}; ${N(b*q*q)}; …\n${n}-мүшесін табыңыз.`,b*q**(n-1),`q = ${N(q)}\n${b}·${par(q)} санының ${n-1}-дәрежесі = ${b}·${par(q**(n-1))} = ${N(b*q**(n-1))}`);
+ if(k==1){const s=b*(q**n-1)/(q-1);return num(`b₁ = ${b}, q = ${N(q)}.\nАлғашқы ${n} мүшенің қосындысын табыңыз.`,s,`S = b₁(qⁿ − 1) / (q − 1)\nS = ${b}·(${N(q**n)} − 1) / (${N(q)} − 1) = ${N(s)}`)}
+ const j=R(2,5),m=R(1,6);return num(`Шексіз кемімелі геометриялық прогрессия: b₁ = ${(j-1)*m}, q = 1/${j}.\nҚосындысын табыңыз.`,j*m,`S = b₁ / (1 − q) = ${(j-1)*m} : ${j-1}/${j} = ${j*m}`)}},
+{id:'tr',s:'a',n:'Тригонометрия',r:'sin²α + cos²α = 1, tg α·ctg α = 1\nsin 30° = 1/2, sin 45° = √2/2, sin 60° = √3/2\n180° = π\nТаңбалар: sin I, II ширекте оң; cos I, IV ширекте оң.',
+ g(){const k=R(0,3),V={0:'0',50:'1/2',71:'√2/2',87:'√3/2',100:'1'},nm=x=>{const i=Math.round(x*100);return(i<0?'−':'')+V[Math.abs(i)]};
+ if(k<2){const an=P([0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330]),f=P(['sin','cos']),a=nm(Math[f](an*Math.PI/180)),sharp=an<=180?an>90?180-an:an:an<270?an-180:360-an;return mc(`${f} ${an}° мәнін таңдаңыз.`,a,['1/2','−1/2','√3/2','−√3/2','√2/2','−√2/2'],`${an<=90?'Негізгі бұрыштар кестесінен':`Сүйір бұрышқа келтіреміз: ${sharp}°, таңбасын ширектен анықтаймыз`}.\n${f} ${an}° = ${a}`)}
+ if(k==2){const[p,q,c]=P([[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17]]),two=R(0,1),a=(two?'−':'')+q+'/'+c;return mc(`sin α = ${p}/${c}, α ${two?'II':'I'} ширекте.\ncos α неге тең?`,a,[`${q}/${c}`,`−${q}/${c}`,`${p}/${q}`,`−${p}/${q}`],`cos²α = 1 − ${p*p}/${c*c} = ${q*q}/${c*c}\n${two?'II ширекте косинус теріс':'I ширекте косинус оң'}: ${a}`)}
+ const D=[[30,'π/6'],[45,'π/4'],[60,'π/3'],[90,'π/2'],[120,'2π/3'],[135,'3π/4'],[150,'5π/6'],[270,'3π/2']],[d,t]=P(D);return mc(`${d}° радианмен неге тең?`,t,D.map(x=>x[1]),`${d}·π / 180 = ${t}`)}},
+{id:'pb',s:'a',n:'Ықтималдық',r:'P = қолайлы жағдайлар саны / барлық жағдайлар саны\nҚарама-қарсы оқиға: 1 − P\nЕкі сүйек лақтырса, барлығы 36 жағдай.',
+ g(){const k=R(0,2),a=R(2,8),b=R(2,8);if(k==0)return{...num(`Қорапта ${a} қызыл, ${b} ақ шар бар. Кездейсоқ алынған шардың қызыл болу ықтималдығы қандай?\nБөлшекпен жазуға болады.`,0,`P = ${a} / (${a} + ${b}) = ${a}/${a+b}`),a:a/(a+b),at:`${a}/${a+b}`,tol:.0051};
+ if(k==1){const s=R(3,11),c=6-Math.abs(7-s);return{...num(`Екі ойын сүйегі лақтырылды. Ұпайлар қосындысы ${s} болу ықтималдығы қандай?\nБөлшекпен жазуға болады.`,0,`Қолайлы жағдай ${c}, барлығы 36.\nP = ${c}/36`),a:c/36,at:`${c}/36`,tol:.0051}}
+ const p=R(1,9)/10;return num(`Оқушының есепті дұрыс шығару ықтималдығы ${N(p)}. Қате шығару ықтималдығы қандай?`,1-p,`1 − ${N(p)} = ${N(1-p)}`)}},
+{id:'va',s:'c',n:'Валенттілік және формула',r:'Валенттіліктердің ең кіші ортақ еселігін тауып, әр элементтің валенттілігіне бөліңіз.\nМысал: Al (III), O (II). ЕКОЕ = 6. 6:3 = 2, 6:2 = 3. Al₂O₃',
+ g(){const[c,v,nn]=P([['Na',1,'натрий'],['K',1,'калий'],['Ca',2,'кальций'],['Mg',2,'магний'],['Ba',2,'барий'],['Zn',2,'мырыш'],['Al',3,'алюминий'],['Fe',3,'темір (III)']]),A=[['O',2,'оксиді'],['Cl',1,'хлориді'],['SO4',2,'сульфаты'],['NO3',1,'нитраты'],['PO4',3,'фосфаты'],['OH',1,'гидроксиді']],[a,w,an]=P(A),f=(x,y)=>F(c+(x>1?x:'')+(y>1&&a.length>1&&a!='Cl'?`(${a})${y}`:a+(y>1?y:''))),g=v==w?v:1,x=w/g,y=v/g;return mc(`${nn[0].toUpperCase()+nn.slice(1)} ${an}. Дұрыс формуласын таңдаңыз.`,f(x,y),[f(1,1),f(2,1),f(1,2),f(2,3),f(3,2),f(1,3)],`${c}: ${v}, ${F(a)}: ${w}. ЕКОЕ = ${v*w/g}.\nИндекстер: ${x} және ${y}. Формула: ${f(x,y)}`)}},
+{id:'ba',s:'c',n:'Реакцияны теңестіру',r:'1. Алдымен металл атомдарын теңестіріңіз.\n2. Сосын бейметалдарды.\n3. Соңында сутек пен оттекті.\nИндекстер өзгермейді, тек алдындағы коэффициенттер өзгереді.',
+ g(){const[t,k]=P(EQ).split('|'),[L,Z]=t.split('=').map(x=>x.split('+')),a=k.split(',').map(Number);return{y:'b',q:'Реакция теңдеуін теңестіріңіз.',L,Z,a,e:eqText(L,Z,a)}}},
+{id:'mo',s:'c',n:'Моль, масса, көлем',r:'n = m / M\nV = n·22,4 л (газ, қ.ж.)\nN = n·6,02·10²³\nМысал: 36 г су. M = 18, n = 36 / 18 = 2 моль.',
+ g(){const f=P(Object.keys(M)),m=M[f],n=P([.1,.2,.5,1.5,2,3,4]),k=R(0,3),g=P(['O2','N2','CO2','CH4','NH3','H2']),G=M[g];
+ if(k==0)return num(`${N(m*n)} г ${F(f)} неше моль болады?\nM = ${m} г/моль`,n,`n = m / M = ${N(m*n)} / ${m} = ${N(n)} моль`);
+ if(k==1)return num(`${N(n)} моль ${F(f)} массасы неше грамм?\nМолярлық массасын өзіңіз есептеңіз.`,m*n,`M(${F(f)}) = ${m} г/моль\nm = ${N(n)}·${m} = ${N(m*n)} г`);
+ if(k==2)return num(`${N(n)} моль ${F(g)} газының көлемі қ.ж. неше литр?`,n*22.4,`V = ${N(n)}·22,4 = ${N(n*22.4)} л`);
+ return num(`${N(G*n)} г ${F(g)} қ.ж. неше литр көлем алады?`,n*22.4,`M = ${G}, n = ${N(G*n)} / ${G} = ${N(n)} моль\nV = ${N(n)}·22,4 = ${N(n*22.4)} л`)}},
+{id:'st',s:'c',n:'Теңдеу бойынша есеп',r:'1. Берілген заттың мөлшерін табыңыз: n = m / M\n2. Коэффициенттер қатынасымен ізделетін заттың n-ін табыңыз.\n3. m = n·M немесе V = n·22,4',
+ g(){const[t,a,Ma,ca,b,Mb,cb]=P(ST),k=P([.1,.25,.5,1,2]),na=k*ca,nb=k*cb,r=Mb?nb*Mb:nb*22.4;return num(`${t}\n${N(na*Ma)} г ${a} толық әрекеттесті. Түзілген ${b} ${Mb?'массасы неше грамм?':'көлемі қ.ж. неше литр?'}`,r,`n(${a}) = ${N(na*Ma)} / ${Ma} = ${N(na)} моль\nn(${b}) = ${N(na)}·${cb}/${ca} = ${N(nb)} моль\n${Mb?`m = ${N(nb)}·${Mb} = ${N(r)} г`:`V = ${N(nb)}·22,4 = ${N(r)} л`}`)}},
+{id:'io',s:'c',n:'Электролиттік диссоциация',r:'Электролит суда иондарға ыдырайды: Al₂(SO₄)₃ → 2Al³⁺ + 3SO₄²⁻, барлығы 5 ион.\nҚышқыл H⁺, сілті OH⁻ ионын береді.\nРеакция соңына дейін жүреді, егер тұнба, газ немесе су түзілсе.',
+ g(){if(R(0,1)){const[f,n,e]=P([['NaCl',2,'Na⁺ + Cl⁻'],['CaCl2',3,'Ca²⁺ + 2Cl⁻'],['Na2SO4',3,'2Na⁺ + SO₄²⁻'],['AlCl3',4,'Al³⁺ + 3Cl⁻'],['Al2(SO4)3',5,'2Al³⁺ + 3SO₄²⁻'],['K3PO4',4,'3K⁺ + PO₄³⁻'],['Fe(NO3)3',4,'Fe³⁺ + 3NO₃⁻'],['Ba(OH)2',3,'Ba²⁺ + 2OH⁻'],['KNO3',2,'K⁺ + NO₃⁻']]);return num(`1 моль ${F(f)} толық диссоциацияланса, барлығы неше моль ион түзіледі?`,n,`${F(f)} → ${e}\nБарлығы ${n} моль ион.`)}
+ return mc(...P([['Қай зат бейэлектролит?','қант',['NaCl','HCl','NaOH'],'Қант суда ериді, бірақ иондарға ыдырамайды.'],['Қайсысы әлсіз электролит?','CH₃COOH',['HCl','NaOH','KNO₃'],'Сірке қышқылы иондарға жартылай ғана ыдырайды.'],['NaOH + HCl реакциясының қысқартылған иондық теңдеуі қайсы?','H⁺ + OH⁻ → H₂O',['Na⁺ + Cl⁻ → NaCl','H⁺ + Cl⁻ → HCl','Na⁺ + OH⁻ → NaOH'],'Na⁺ пен Cl⁻ өзгеріссіз қалады, тек су түзіледі.'],['Қай жұп араласқанда тұнба түзіледі?','BaCl₂ + Na₂SO₄',['NaCl + KNO₃','NaOH + HCl','KCl + NaNO₃'],'Ba²⁺ + SO₄²⁻ → BaSO₄↓, ақ тұнба.'],['Қай жұп араласқанда газ бөлінеді?','Na₂CO₃ + HCl',['NaOH + HCl','BaCl₂ + H₂SO₄','NaCl + KNO₃'],'CO₃²⁻ + 2H⁺ → H₂O + CO₂↑'],['pH = 3 ерітіндісінің ортасы қандай?','қышқылдық',['сілтілік','бейтарап'],'pH < 7 қышқылдық, pH = 7 бейтарап, pH > 7 сілтілік.'],['Фенолфталеин сілтілік ортада қандай түске боялады?','таңқурай түсті',['көк','сары','түссіз'],'Қышқылдық және бейтарап ортада ол түссіз.']]))}},
+{id:'qa',s:'c',n:'Сапалық реакциялар',r:'Cl⁻ + AgNO₃: ақ ірімшік тәрізді тұнба\nSO₄²⁻ + BaCl₂: ақ ұсақ кристалды тұнба\nCO₃²⁻ + қышқыл: газ (CO₂)\nNH₄⁺ + сілті, қыздыру: аммиак иісі\nCu²⁺ + OH⁻: көк, Fe²⁺: жасылдау, Fe³⁺: қоңыр тұнба\nЖалын: Na⁺ сары, K⁺ күлгін, Ca²⁺ кірпіш-қызыл',
+ g(){const X=[['Cl⁻','AgNO₃','ақ ірімшік тәрізді тұнба'],['I⁻','AgNO₃','сары тұнба'],['CO₃²⁻','қышқыл','түссіз, иіссіз газ бөлінеді'],['NH₄⁺','сілті қосып қыздыру','өткір иісті газ бөлінеді'],['Cu²⁺','NaOH','көк тұнба'],['Fe²⁺','NaOH','жасылдау тұнба'],['Fe³⁺','NaOH','қоңыр тұнба'],['SO₄²⁻','BaCl₂','ақ ұсақ кристалды тұнба']],Y=[['Na⁺','сары'],['K⁺','күлгін'],['Ca²⁺','кірпіш-қызыл'],['Cu²⁺','жасыл']],k=R(0,3);
+ if(k==0){const[i,c]=P(Y);return mc(`${i} ионы жалынды қандай түске бояйды?`,c,Y.map(y=>y[1]),`${i}: ${c} жалын.`)}const[i,r,o]=P(X),e=`${i} + ${r}: ${o}.`;return k<3?mc(`Ерітіндіде ${i} ионы бар. Реагент: ${r}. Не байқалады?`,o,X.map(x=>x[2]),e):mc(`Реагент: ${r}. Байқалғаны: ${o}. Қай ион болғаны?`,i,X.map(x=>x[0]),e)}},
+{id:'ox',s:'c',n:'Тотығу-тотықсыздану',r:'H әдетте +1, O әдетте −2, жай затта 0.\nМолекуладағы қосынды 0-ге тең.\nЭлектрон береді: тотығады (дәрежесі өседі).\nЭлектрон алады: тотықсызданады (дәрежесі кемиді).',
+ g(){if(R(0,2)){const[f,e,v,s]=P([['H2SO4','S',6,'2·(+1) + x + 4·(−2) = 0'],['H2SO3','S',4,'2·(+1) + x + 3·(−2) = 0'],['HNO3','N',5,'(+1) + x + 3·(−2) = 0'],['NH3','N',-3,'x + 3·(+1) = 0'],['KMnO4','Mn',7,'(+1) + x + 4·(−2) = 0'],['K2Cr2O7','Cr',6,'2·(+1) + 2x + 7·(−2) = 0'],['CO2','C',4,'x + 2·(−2) = 0'],['CH4','C',-4,'x + 4·(+1) = 0'],['Fe2O3','Fe',3,'2x + 3·(−2) = 0'],['H3PO4','P',5,'3·(+1) + x + 4·(−2) = 0'],['H2S','S',-2,'2·(+1) + x = 0'],['KClO3','Cl',5,'(+1) + x + 3·(−2) = 0'],['Cl2','Cl',0,'жай зат, x = 0']]);return num(`${F(f)} құрамындағы ${e} элементінің тотығу дәрежесін табыңыз.`,v,`${s}\nx = ${v>0?'+':''}${N(v)}`)}
+ const[e,a,b]=P([['S',0,6],['S',6,4],['Fe',2,3],['Fe',3,0],['Al',0,3],['N',5,2],['N',-3,2],['Mn',7,2],['Cl',0,-1],['Cu',2,0],['Zn',0,2]]),d=Math.abs(a-b),z=x=>(x>0?'+':'')+N(x),w=[`${d} электрон береді, тотығады`,`${d} электрон алады, тотықсызданады`,`${d} электрон береді, тотықсызданады`,`${d} электрон алады, тотығады`];return mc(`${e} тотығу дәрежесі ${z(a)} → ${z(b)} өзгерді. Не болды?`,w[b>a?0:1],w,`Дәреже ${b>a?'өсті: электрон берді, тотықты':'кеміді: электрон алды, тотықсызданды'}. Электрон саны ${d}.`)}},
+{id:'ra',s:'c',n:'Жылдамдық және тепе-теңдік',r:'Орташа жылдамдық: v = Δc / Δt\nВант-Гофф: температура 10°C өссе, жылдамдық γ есе өседі: γ^(Δt/10)\nЛе Шателье: жүйе сыртқы әсерді әлсірететін жаққа ығысады.\nҚысым өссе, газ молі аз жаққа. Температура өссе, эндотермиялық жаққа.',
+ g(){const k=R(0,2);if(k==0){const g=P([2,3,4]),s=R(1,g==2?4:3),t=P([10,20,30,40]);return num(`Температура ${t}°C-тан ${t+10*s}°C-қа көтерілді, γ = ${g}.\nРеакция жылдамдығы неше есе артады?`,g**s,`Δt / 10 = ${s}\n${Array(s).fill(g).join('·')} = ${g**s} есе`)}
+ if(k==1){const v=P([.01,.02,.05,.1]),t=P([10,20,30]),c=P([2,3,5]),d=rd(v*t);return num(`Зат концентрациясы ${t} секундта ${N(c)} моль/л-ден ${N(c-d)} моль/л-ге кеміді.\nОрташа жылдамдық неше моль/(л·с)?`,v,`v = (${N(c)} − ${N(c-d)}) / ${t} = ${N(v)} моль/(л·с)`)}
+ const o=['оңға ығысады','солға ығысады','ығыспайды'],n='N₂ + 3H₂ ⇌ 2NH₃ + Q (газдар)',c='CaCO₃(қ) ⇌ CaO(қ) + CO₂(г) − Q',h='H₂ + I₂ ⇌ 2HI (газдар)';const[e,w,i,x]=P([[n,'Қысымды арттырса',0,'Сол жақта 4, оң жақта 2 моль газ. Аз жаққа ығысады.'],[n,'Температураны арттырса',1,'Тура реакция жылу бөледі, қыздырғанда кері жаққа ығысады.'],[n,'NH₃-ті бөліп алып отырса',0,'Өнім азайса, жүйе оны толықтырады.'],[n,'Катализатор қосса',2,'Катализатор екі реакцияны бірдей тездетеді.'],[h,'Қысымды арттырса',2,'Екі жақта да 2 моль газ, қысым әсер етпейді.'],[c,'Температураны арттырса',0,'Тура реакция жылу сіңіреді.'],[c,'Қысымды арттырса',1,'Газ тек оң жақта, газсыз жаққа ығысады.']]);return mc(`${e}\n${w}, тепе-теңдік қайда ығысады?`,o[i],o,x)}},
+{id:'or',s:'c',n:'Органикалық химия',r:'Алкандар: CₙH₂ₙ₊₂ (дара байланыс)\nАлкендер: CₙH₂ₙ (бір қос байланыс)\nАлкиндер: CₙH₂ₙ₋₂ (бір үш байланыс)\nРеті: метан, этан, пропан, бутан, пентан, гексан.',
+ g(){const nm=['метан','этан','пропан','бутан','пентан','гексан'],n=R(1,6),f=(c,h)=>F(`C${c>1?c:''}H${h}`);if(R(0,1))return mc(`${nm[n-1][0].toUpperCase()+nm[n-1].slice(1)} формуласын таңдаңыз.`,f(n,2*n+2),[f(n,2*n+1),f(n+1,2*n+4),f(n+1,2*n+2),f(n+2,2*n+6)],`n = ${n}, H саны 2·${n} + 2 = ${2*n+2}. ${f(n,2*n+2)}`);
+ const k=R(3,9),w=R(0,2);return num(`Молекуласында ${k} көміртек атомы бар ${['алканда','алкенде','алкинде'][w]} неше сутек атомы бар?`,2*k+2-2*w,`${['CₙH₂ₙ₊₂','CₙH₂ₙ','CₙH₂ₙ₋₂'][w]}, n = ${k}. H = ${2*k+2-2*w}`)}}];
+const TM=Object.fromEntries(T.map(t=>[t.id,t]));
+const make=id=>({t:id,...TM[id].g()});
+const parse=s=>{s=String(s).replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.');const m=s.match(/^([+-]?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);return m?m[1]/(m[2]||1):NaN};
+const near=(u,a,tol)=>Math.abs(u-a)<=(tol||(a%1?Math.min(.0051,Math.abs(a)*.02):1e-9));
+</script>
+<script>{
+const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={g(k,d){try{return JSON.parse(localStorage.getItem('k10-'+k))??d}catch{return d}},s(k,v){try{localStorage.setItem('k10-'+k,JSON.stringify(v))}catch{}}};
+const dk=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let gate='';let days=ls.g('days',{}),off=ls.g('off',['tr','pb','or']),S=ls.g('sess',null),tab='today',role=ls.g('role',null),code=ls.g('code',''),seen=null,sync='',oral=0,oshow=false,openT=null;
+const all=()=>Object.values(days).flat().sort((a,b)=>a.at-b.at);
+const merge=(a=[],b=[])=>[...new Map([...a,...b].map(e=>[e.id,e])).values()];
+const URL_='https://dqqbmfawdwblxemobqjo.supabase.co/rest/v1/rpc/esep_sync',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcWJtZmF3ZHdibHhlbW9icWpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMDcwMTMsImV4cCI6MjExMzU4MzAxM30.p8EuP2S573Y6B-kSy_hok4ze_D-j_KcVfpgf1xPstTs';
+const queue=new Map(ls.g('queue',[]).map(e=>[e.id,e]));let busy=false,again_=false,offDirty=ls.g('offDirty',false);
+async function sync_(){if(!code)return;if(busy){again_=true;return}busy=true;again_=false;const mine=code,sent=role==='par'?[]:[...queue.values()].slice(0,100),so=offDirty?JSON.stringify(off):null;let good=false;
+ try{const r=await fetch(URL_,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:mine,p_evs:sent,p_off:so?JSON.parse(so):null})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));if(j.code==='28P01'){code='';role=null;ls.s('code','');ls.s('role',null);gate='Код табылмады. Сілтемені қайта ашыңыз немесе кодты тексеріңіз.';render()}throw 0}
+  const d=await r.json();if(mine!==code)throw 0;sent.forEach(e=>queue.delete(e.id));ls.s('queue',[...queue.values()]);
+  const old=JSON.stringify([role,off,all().length,seen]);if(role!==d.role){role=d.role;ls.s('role',role);if(role==='par'){tab='parent';S=null}}
+  if(so&&JSON.stringify(off)===so){offDirty=false;ls.s('offDirty',false)}if(!offDirty&&Array.isArray(d.off)){off=d.off.filter(x=>typeof x==='string');ls.s('off',off)}
+  const by={};for(const e of [...(d.evs||[]),...queue.values()]){if(!e||!TM[e.t]||!Number.isFinite(+e.at))continue;(by[dk(new Date(+e.at))]??=[]).push(e)}for(const k in by)by[k]=merge(by[k]);days=by;ls.s('days',days);seen=d.seen;
+  sync='Сервермен байланыс бар. Соңғы жаңару: '+new Date().toTimeString().slice(0,5);good=true;
+  if(old!==JSON.stringify([role,off,all().length,seen])&&!S)render();else if(tab==='parent'&&!S){const x=$('#sy');if(x)x.textContent=sync}
+ }catch{sync='Сервермен байланыс жоқ. '+(queue.size?queue.size+' жауап интернет қосылғанда жіберіледі.':'Соңғы белгілі нәтиже көрсетілді.');const x=$('#sy');if(x)x.textContent=sync}
+ busy=false;if(good&&(again_||queue.size||offDirty))sync_()}
+function log(q,ok,u){const d=dk(),e={id:Date.now().toString(36)+R(100,999),t:q.t,ok,at:Date.now()};if(q.ref)e.ref=q.ref;if(!ok){const{ref,...it}=q;e.item=it;e.u=String(u)}(days[d]??=[]).push(e);ls.s('days',days);queue.set(e.id,e);ls.s('queue',[...queue.values()]);sync_()}
+function errors(){const ev=all(),m=new Map();for(const e of ev){if(!TM[e.t])continue;if(e.ref&&m.has(e.ref)){if(e.ok)m.delete(e.ref);else m.get(e.ref).last=e.at}else if(!e.ok&&e.item&&!e.ref)m.set(e.id,{...e,last:e.at})}return[...m.values()]}
+const due=e=>{const d=new Date(e.last);d.setHours(0,0,0,0);d.setDate(d.getDate()+2);return Date.now()>=d};
+const stat=id=>{const v=all().filter(e=>e.t===id).slice(-20);return[v.filter(e=>e.ok).length,v.length]};
+const again=e=>({...e.item,t:e.t,ref:e.id});
+function choose(s,n){const er=errors().filter(e=>TM[e.t].s===s&&due(e)).slice(0,2).map(again);let ts=T.filter(t=>t.s===s&&!off.includes(t.id));if(!ts.length)ts=T.filter(t=>t.s===s);
+ const rk=SH(ts).map(t=>{const[o,k]=stat(t.id);return[t.id,(o+1)/(k+2)+k*.01]}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]),out=[...er];for(let i=0;out.length<n;i++)out.push(make(rk[i%rk.length]));return out}
+function start(mode,qs,mins){S={mode,qs,i:0,res:[],u:'',end:mins?Date.now()+mins*6e4:0};initQ();render();scrollTo(0,0)}
+function initQ(){const q=S.qs[S.i];S.judged=null;S.note='';S.help=false;S.u=q&&q.y==='b'?q.a.map(()=>1):''}
+const ansText=q=>q.y==='b'?eqText(q.L,q.Z,q.a):q.y==='c'?q.a:q.at||N(q.a);
+function submit(v){const q=S.qs[S.i];if(S.judged!==null)return;let ok,u=v;
+ if(q.y==='n'){v=$('#ans').value;S.u=v;const x=parse(v);if(isNaN(x)){S.note='Санды жазыңыз. Мысалы: −3 немесе 0,5 немесе 3/8.';return render()}ok=near(x,q.a,q.tol);u=v}
+ else if(q.y==='c'){ok=v===q.a;S.u=v}
+ else{const L=side(q.L,S.u),Z=side(q.Z,S.u.slice(q.L.length)),bal=Object.keys(L).every(e=>L[e]===Z[e]);ok=S.u.every((x,i)=>x===q.a[i]);if(bal&&!ok){S.note='Теңесті, бірақ коэффициенттерді қысқартуға болады.';return render()}u=eqText(q.L,q.Z,S.u)}
+ log(q,ok,u);S.res.push({ok,u});if(S.mode==='exam')next();else{S.judged=ok;S.note='';render();$('#nx')?.scrollIntoView({block:'nearest'})}}
+function next(){S.i++;if(S.i<S.qs.length)initQ();else S.end=0;render();scrollTo(0,0)}
+const fbk=(q,r)=>`<div class="fb ${r.ok?'':'n'}"><b>${r.ok?'Дұрыс':'Қате. Дұрыс жауабы: '+esc(ansText(q))}</b>${esc(q.e)}</div>`;
+function vSession(){const q=S.qs[S.i],ex=S.mode==='exam';
+ if(!q){const ok=S.res.filter(r=>r.ok).length,n=S.qs.length,bad=S.qs.map((q,i)=>[q,S.res[i]]).filter(x=>x[1]&&!x[1].ok);
+  return`<h1 style="margin-top:30px">${ok} / ${n} дұрыс</h1><p>${ok===n?'Бәрі дұрыс. Келесіде бақылау режимін байқап көріңіз.':ok>=n*.85?'85%-дан жоғары, 5-тік деңгей.':S.res.length<n?'Уақыт бітті. Жауап берілмеген есептер де есепке алынды.':'Қателер дәптерге түсті. Екі күннен кейін қайта сұралады.'}</p>
+  ${bad.length?'<h2>Талдау</h2>'+bad.map(([q,r])=>`<div class="er"><b>${esc(q.q)}</b>${q.y==='b'?'':`<p class="dim">Сіздің жауабыңыз: ${esc(r.u)}</p>`}${fbk(q,r)}</div>`).join(''):''}<div class="row" style="margin-top:20px"><button class="go" data-act="close">Дайын</button></div>`}
+ const J=S.judged!==null;let b='';
+ if(q.y==='c')b=`<div class="op">${q.o.map((o,i)=>`<button data-act="opt" data-i="${i}" ${J?'disabled':''} class="${J?o===q.a?'y':o===S.u?'n':'':''}">${esc(o)}</button>`).join('')}</div>`;
+ if(q.y==='n')b=`<form id="f"><div class="ans"><input id="ans" inputmode="decimal" autocomplete="off" aria-label="Жауап" placeholder="Жауап" value="${esc(S.u)}" ${J?'disabled':''}><button type="button" data-act="ins" data-c="−" aria-label="Минус" ${J?'disabled':''}>−</button><button type="button" data-act="ins" data-c="/" aria-label="Бөлшек сызығы" ${J?'disabled':''}>/</button></div>${J?'':'<button class="go">Тексеру</button>'}</form>`;
+ if(q.y==='b'){const n=q.L.length,L=side(q.L,S.u),Z=side(q.Z,S.u.slice(n)),li=(f,i)=>`<div><button data-act="co" data-i="${i}" data-d="-1" aria-label="${esc(f)} азайту" ${J?'disabled':''}>−</button><b>${esc(S.u[i])}</b><button data-act="co" data-i="${i}" data-d="1" aria-label="${esc(f)} көбейту" ${J?'disabled':''}>+</button><span>${esc(F(f))}</span></div>`;
+  b=`<div class="eq"><p>Реагенттер</p>${q.L.map(li).join('')}<p>Өнімдер</p>${q.Z.map((f,i)=>li(f,i+n)).join('')}</div><p class="dim">Атом саны: сол жақ | оң жақ</p><div class="at">${Object.keys(L).map(e=>`<span class="${L[e]===Z[e]?'y':''}">${esc(e)}: ${L[e]} | ${Z[e]||0}</span>`).join('')}</div>${J?'':'<button class="go" data-act="chk">Тексеру</button>'}`}
+ return`<div class="top"><b>${esc(TM[q.t].n)}</b>${ex?'<b id="tm"></b>':''}<button data-act="quit">Шығу</button></div>
+ <div class="pips" role="img" aria-label="${S.i+1}-есеп, барлығы ${S.qs.length}">${S.qs.map((_,i)=>`<i class="${S.res[i]?ex?'d':S.res[i].ok?'y':'n':''} ${i===S.i?'c':''}"></i>`).join('')}</div>
+ <div class="q">${esc(q.q)}</div>${b}${S.note?`<div class="fb n" role="status">${esc(S.note)}</div>`:''}
+ ${J?fbk(q,{ok:S.judged})+`<button class="go" id="nx" data-act="next">${S.i+1<S.qs.length?'Келесі есеп':'Қорытынды'}</button>`:ex?'':S.help?`<div class="rule">${esc(TM[q.t].r)}</div>`:'<p><button data-act="help">Ережені көру</button></p>'}`}
+function vToday(){const er=errors(),d=er.filter(due).length;return`<h2>Бақылауға дайындық</h2><p>10 есеп, 20 минут. Жауаптар соңында ашылады, БЖБ мен ТЖБ-дағыдай.</p><div class="row"><button data-act="exam" data-s="a">Алгебра</button><button data-act="exam" data-s="c">Химия</button></div>
+ <h2>Қате дәптері</h2><p>${er.length?`${er.length} есеп түзетуді күтіп тұр${d?`, ${d} есептің қайталау күні келді`:''}.`:'Қазір түзетілмеген қате жоқ.'}</p>${er.length?'<button data-act="err">Қателерді қайта шығару</button>':''}
+ <h2>Әлсіз тақырыптар</h2>${bars(3)}`}
+function bars(n){const r=T.map(t=>[t,...stat(t.id)]).filter(x=>x[2]>=2).sort((a,b)=>a[1]/a[2]-b[1]/b[2]).slice(0,n);return r.length?r.map(([t,o,k])=>{const p=Math.round(o/k*100);return`<div class="br"><span>${esc(t.n)}</span><b>${p}%</b><div><i class="${p<70?'w':''}" style="width:${p}%"></i></div></div>`}).join(''):'<p class="dim">Алғашқы есептерден кейін осында көрінеді.</p>'}
+function vTopics(){return['a','c'].map(s=>`<h2>${s==='a'?'Алгебра':'Химия'}</h2><div class="list">${T.filter(t=>t.s===s).map(t=>{const[o,k]=stat(t.id),of=off.includes(t.id);return`<details class="t" data-t="${t.id}" ${openT===t.id?'open':''}><summary>${esc(t.n)}<span>${of?'өтілмеген':k?`${o}/${k}`:'жаңа'}</span></summary><div class="rule">${esc(t.r)}</div><div class="row">${role==='par'?'':`<button class="go" data-act="topic" data-t="${t.id}">5 есеп шығару</button>`}<label class="sw"><input type="checkbox" id="sw-${t.id}" data-sw="${t.id}" ${of?'':'checked'}>Мектепте өттік</label></div></details>`}).join('')}</div>`).join('')+'<p class="dim">Белгі алынған тақырып күндік 10 есепке кірмейді.</p>'}
+function vErrors(){const er=errors().reverse();return`<h2>Қате дәптері</h2>${er.length?`<p>Дұрыс шығарылған есеп дәптерден өшеді.</p>${role==='par'?'':'<button class="go" data-act="err">Қайта шығару</button>'}${er.map(e=>`<div class="er"><span class="dim">${esc(TM[e.t].n)}</span><p><b>${esc(e.item.y==='b'?[e.item.L,e.item.Z].map(s=>s.map(F).join(' + ')).join(' → '):e.item.q)}</b></p><span class="dim">${due(e)?'Қайталау күні келді':'Екі күннен кейін қайталанады'}</span></div>`).join('')}`:'<p>Қате жоқ. Қате жауап берілген есептер осында жиналады.</p>'}`}
+const OR=[['Дискриминант теріс болса, квадрат теңдеудің неше нақты түбірі бар?','Нақты түбірі жоқ.'],['x² < 9 теңсіздігінің шешімі қандай? Неге?','(−3; 3). Парабола түбірлердің арасында теріс.'],['Орналастыру мен терудің айырмашылығы неде?','Орналастыруда таңдау реті маңызды, теруде маңызды емес.'],['Арифметикалық пен геометриялық прогрессияны қалай ажыратасың?','Біріншісінде бірдей сан қосылады, екіншісінде бірдей санға көбейтіледі.'],['Моль деген не?','Зат мөлшерінің бірлігі, онда 6,02·10²³ бөлшек бар.'],['Реакция теңдеуін не үшін теңестіреміз?','Атомдар жоғалмайды да, пайда болмайды да: масса сақталу заңы.'],['Электролит деген не? Мысал айт.','Ерітіндісі не балқымасы ток өткізетін зат: ас тұзы, қышқыл, сілті.'],['Сульфат ионын қалай анықтаймыз?','Барий хлоридін қосамыз, ақ тұнба түседі.'],['Тотығу мен тотықсызданудың айырмашылығы неде?','Тотығу: электрон беру. Тотықсыздану: электрон алу.'],['Катализатор тепе-теңдікті ығыстыра ма?','Жоқ, тура және кері реакцияны бірдей тездетеді.']];
+function vParent(){const ev=(days[dk()]||[]).filter(e=>TM[e.t]),c=s=>{const v=ev.filter(e=>TM[e.t].s===s);return`${v.filter(e=>e.ok).length}/${v.length}`},w=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const v=days[dk(d)]||[];return[['жс','дс','сс','ср','бс','жм','сб'][d.getDay()],v.filter(e=>e.ok).length,v.length]}),mx=Math.max(10,...w.map(x=>x[2])),bad=ev.filter(e=>!e.ok&&e.item);
+ return`<h2>Бүгінгі есеп</h2><p class="dim">${seen?'Бала соңғы рет ашқан уақыты: '+new Date(seen).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Бала әлі ашқан жоқ.'}</p><div class="big"><div><b>${ev.length}</b><span>есеп шығарды</span></div><div><b>${c('a')}</b><span>алгебра, дұрысы</span></div><div><b>${c('c')}</b><span>химия, дұрысы</span></div></div>
+ <h2>Ауызша сұраңыз</h2><p><b>${esc(OR[oral][0])}</b></p>${oshow?`<div class="rule">${esc(OR[oral][1])}</div>`:''}<div class="row"><button data-act="osh">${oshow?'Жауабын жасыру':'Жауабын көру'}</button><button data-act="onx">Басқа сұрақ</button></div>
+ <h2>Соңғы 7 күн</h2><div class="wk">${w.map(([n,o,k])=>`<div><div role="img" aria-label="${n}: ${k} есеп, ${o} дұрыс"><i class="n" style="height:${(k-o)/mx*100}%"></i><i class="y" style="height:${o/mx*100}%"></i></div>${n}<br>${k}</div>`).join('')}</div><p class="dim">Көк: дұрыс. Қызыл: қате.</p>
+ ${bad.length?`<h2>Бүгінгі қателер</h2>${bad.map(e=>`<div class="er"><b>${esc(e.item.q)}</b><p class="dim">Жауабы: ${esc(e.u)}</p><p>${esc(e.item.e)}</p></div>`).join('')}`:''}
+ <h2>Тақырып деңгейі</h2>${bars(99)}<p class="dim" id="sy" role="status">${esc(sync)}</p>`}
+function vGate(){return`<h2>Кодты енгізіңіз</h2><p>Баланың немесе ата-ананың коды. Ол сізге берілген сілтеменің соңында тұр.</p><form id="gf"><div class="ans"><input id="gc" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Код"></div><button class="go">Кіру</button></form>${gate?`<div class="fb n" role="status">${esc(gate)}</div>`:''}`}
+function render(){if(!code){$('#hero').hidden=true;$('#nav').hidden=true;app.innerHTML=vGate();return}if(role==='par'&&tab==='today')tab='parent';if(role==='kid'&&tab==='parent')tab='today';$('[data-tab=today]').hidden=role==='par';$('[data-tab=parent]').hidden=role!=='par';const s=!!S;$('#hero').hidden=s||tab!=='today';$('#nav').hidden=s;const n=(days[dk()]||[]).length;$('#fc').textContent=n+'/10';$('#liq').style.transform=`translateY(${240-Math.min(10,n)*18}px)`;$('#hb').textContent=n>=10?'Тағы 10 есеп':'Бастау';$('#ht').textContent=n>=10?'Бүгінгі мақсат орындалды.':'5 алгебра, 5 химия. Шамамен 25 минут.';
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ app.innerHTML=s?vSession():({today:vToday,topics:vTopics,errors:vErrors,parent:vParent})[tab]();ls.s('sess',S);tick()}
+function tick(){if(!S?.end)return;const l=Math.max(0,S.end-Date.now()),e=$('#tm');if(!l){while(S.res.length<S.qs.length){const q=S.qs[S.res.length];S.res.push({ok:false,u:'жауап жоқ'});log(q,false,'жауап жоқ')}S.i=S.qs.length;S.end=0;return render()}if(e)e.textContent=`${Math.floor(l/6e4)}:${String(Math.floor(l/1e3)%60).padStart(2,'0')}`}
+setInterval(tick,1000);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}const d=b.dataset;
+ ({day(){start('day',[...choose('a',5),...choose('c',5)])},exam(){start('exam',choose(d.s,10),20)},topic(){openT=d.t;start('topic',[...Array(5)].map(()=>make(d.t)))},err(){const er=errors();start('err',[...er.filter(due),...er.filter(x=>!due(x))].slice(0,10).map(again))},
+ opt(){submit(S.qs[S.i].o[d.i])},ins(){const i=$('#ans');i.value=d.c==='−'?i.value.startsWith('−')?i.value.slice(1):'−'+i.value:i.value+d.c;S.u=i.value;i.focus()},co(){S.u[d.i]=Math.min(20,Math.max(1,S.u[d.i]+ +d.d));S.note='';render();$(`[data-act=co][data-i="${d.i}"][data-d="${d.d}"]`)?.focus()},chk(){submit()},next,help(){if($('#ans'))S.u=$('#ans').value;S.help=true;render()},quit(){S=null;render()},close(){S=null;render();scrollTo(0,0)},osh(){oshow=!oshow;render()},onx(){oral=(oral+1)%OR.length;oshow=false;render()}})[d.act]?.()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gf'){const v=$('#gc').value.trim();if(v)setCode(v)}else submit()});
+document.addEventListener('input',e=>{if(e.target.id==='ans'){S.u=e.target.value;ls.s('sess',S)}});
+document.addEventListener('change',e=>{const t=e.target.dataset.sw;if(!t)return;off=e.target.checked?off.filter(x=>x!==t):[...off,t];ls.s('off',off);offDirty=true;ls.s('offDirty',true);openT=t;render();sync_()});
+render();
+const hash=()=>{const c=decodeURIComponent(location.hash.slice(1)).trim();if(/^[bp]-/.test(c)){setCode(c);history.replaceState(null,'',location.pathname)}};
+function setCode(c){c=c.toLowerCase().replace(/\s/g,'');if(c!==code){days={};S=null;queue.clear();role=c[0]==='p'?'par':'kid';tab=role==='par'?'parent':'today';code=c;gate='';for(const[k,v]of Object.entries({code,role,days,queue:[],sess:null,offDirty:false}))ls.s(k,v);offDirty=false}render();sync_()}
+hash();addEventListener('hashchange',hash);sync_();setInterval(()=>{if(!document.hidden&&(role==='par'||queue.size))sync_()},20000);
+addEventListener('online',sync_);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync_()});
+}</script></body></html>
